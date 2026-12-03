@@ -12,7 +12,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
-import { AXES } from '../shared/axes.js';
+import { AXES, MIDI_CHANNEL } from '../shared/axes.js';
 import { Shaper, defaultSettings } from './shaper.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -21,7 +21,7 @@ const PORT_NAME = 'Crowd Control';
 const TICK_MS = 50;
 
 async function openMidi(dryRun) {
-  if (dryRun) return { cc: (n, v) => console.log(`CC ${n} = ${v}`), label: 'dry run (no MIDI)' };
+  if (dryRun) return { cc: (n, v) => console.log(`ch ${MIDI_CHANNEL} CC ${n} = ${v}`), label: 'dry run (no MIDI)' };
   let midi;
   try {
     midi = await import('@julusian/midi');
@@ -30,7 +30,8 @@ async function openMidi(dryRun) {
   }
   const out = new midi.Output();
   out.openVirtualPort(PORT_NAME);
-  return { cc: (n, v) => out.sendMessage([0xb0, n, v]), label: `MIDI port "${PORT_NAME}"` };
+  const status = 0xb0 | (MIDI_CHANNEL - 1);
+  return { cc: (n, v) => out.sendMessage([status, n, v]), label: `MIDI port "${PORT_NAME}", channel ${MIDI_CHANNEL}` };
 }
 
 async function loadSettings() {
@@ -104,6 +105,7 @@ async function main() {
   const state = () => ({
     ...status,
     midi: midi.label,
+    channel: MIDI_CHANNEL,
     glide: settings.glide,
     mapping: settings.mapping,
     axes: AXES.map((a) => ({

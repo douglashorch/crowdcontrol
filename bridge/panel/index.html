@@ -57,7 +57,7 @@ let built = false, dragging = false;
 function build(state) {
   $('#axes').innerHTML = state.axes.map((a) => `
     <section class="axis" data-id="${a.id}">
-      <div><h2>${a.name}</h2><small>${a.low} ↔ ${a.high} · CC ${a.cc}</small></div>
+      <div><h2>${a.name}</h2><small>${a.low} ↔ ${a.high} · ch ${state.channel} CC ${a.cc}</small></div>
       <div class="meter"><div class="range"></div><div class="crowd"></div><div class="out"></div></div>
       <div class="controls">
         <label>Influence <input data-k="influence" type="range" min="0" max="1" step="0.01"><output></output></label>

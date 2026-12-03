@@ -9,6 +9,8 @@ rack macros.
 phones ──▶ relay (web page + votes) ──▶ bridge (your laptop) ──▶ MIDI CC ──▶ Ableton Live
 ```
 
+All five are sent on MIDI channel 15.
+
 | Axis | Crowd sees | MIDI CC |
 |---|---|---|
 | Colour | Darker ↔ Lighter | 20 |
@@ -19,7 +21,9 @@ phones ──▶ relay (web page + votes) ──▶ bridge (your laptop) ──�
 
 Every axis rests at the centre (CC value 64). Build the set so that the
 centre is your default sound. See [docs/set-design.md](docs/set-design.md)
-for what each axis should control on each instrument.
+for what each axis should control on each instrument, and
+[docs/flowmaster-mapping.md](docs/flowmaster-mapping.md) for the mapping
+proposed for the FlowMaster set.
 
 ## Try it on one laptop (macOS)
 
@@ -95,10 +99,12 @@ fine for a room; it is not abuse-proof for a public stream.
 - `relay/`: web server, WebSocket relay and vote counting
 - `web/`: the audience page
 - `bridge/`: MIDI output, shaping and the artist panel
+- `tools/als_inspect.py`: prints the tracks, racks, macros and MIDI mappings in a `.als`
 - `test/`: `npm test`
 
 ## Not built yet
 
 - Bar-quantised jumps (launching clip variants, switching mode) when an axis
   crosses a threshold. This needs a Max for Live device.
-- The starter `.als` with racks and macros in place.
+- Changing Live's global scale (and with it every synth's mode) from the
+  Colour axis. This also needs a Max for Live device.
