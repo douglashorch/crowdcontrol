@@ -19,6 +19,7 @@ const BROADCAST_MS = 250;
 
 export function startRelay({ port = 8080, key = '', crowdOptions } = {}) {
   const crowd = new Crowd(AXIS_IDS, crowdOptions);
+  let music = { running: false }; // where the song is, from the bridge's conductor
   const publicAxes = AXES.map(({ id, name, low, high }) => ({ id, name, low, high }));
   let nextId = 1;
 
@@ -62,9 +63,15 @@ export function startRelay({ port = 8080, key = '', crowdOptions } = {}) {
         crowd.vote(socket.clientId, msg.axis, msg.dir, Date.now());
       } else if (socket.role === 'device' && msg.type === 'reset') {
         crowd.reset();
+      } else if (socket.role === 'device' && msg.type === 'music') {
+        music = pickMusic(msg);
       }
     });
-    socket.on('close', () => crowd.forget(socket.clientId));
+    socket.on('close', () => {
+      crowd.forget(socket.clientId);
+      // no bridge left: nothing is conducting
+      if (socket.role === 'device' && ![...wss.clients].some((c) => c !== socket && c.role === 'device')) music = { running: false };
+    });
     socket.on('error', () => {});
   });
 
@@ -76,6 +83,7 @@ export function startRelay({ port = 8080, key = '', crowdOptions } = {}) {
       axes: crowd.snapshot(now),
       people: audienceCount(),
       voting: crowd.activeVoters(now),
+      music,
     });
     for (const c of wss.clients) if (c.readyState === 1) c.send(payload);
   }, BROADCAST_MS);
@@ -103,6 +111,14 @@ export function startRelay({ port = 8080, key = '', crowdOptions } = {}) {
         wss.close(() => server.close(resolve));
       }),
   };
+}
+
+// Only the fields the phones show, so a device cannot push anything else to them.
+function pickMusic(m) {
+  if (!m.running) return { running: false };
+  const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const section = ['intro', 'build', 'peak', 'groove', 'break', 'drop'].includes(m.section) ? m.section : null;
+  return { running: true, section, bar: n(m.bar), of: n(m.of), dropIn: n(m.dropIn) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

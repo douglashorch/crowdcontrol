@@ -106,3 +106,26 @@ test('relay end to end: phone votes reach the device; devices need the key', asy
   assert.equal(state.axes.energy.value, 0.5);
   await relay.close();
 });
+
+test('relay passes the song position from the bridge to the phones, and only known fields', async () => {
+  const relay = startRelay({ port: 0, key: 'k' });
+  await new Promise((r) => relay.server.once('listening', r));
+  const base = `ws://localhost:${relay.server.address().port}/ws`;
+  const open = (url) => new Promise((resolve) => { const s = new WebSocket(url); s.once('open', () => resolve(s)); });
+  const nextState = (s) => new Promise((resolve) => s.on('message', function on(raw) {
+    const m = JSON.parse(raw);
+    if (m.type === 'state') { s.off('message', on); resolve(m); }
+  }));
+  const device = await open(`${base}?role=device&key=k`);
+  const phone = await open(base);
+  device.send(JSON.stringify({ type: 'music', running: true, section: 'break', bar: 20, of: 32, dropIn: 13, evil: '<script>' }));
+  phone.send(JSON.stringify({ type: 'music', running: true, section: 'drop' })); // phones cannot set it
+  await nextState(phone);
+  const state = await nextState(phone);
+  assert.deepEqual(state.music, { running: true, section: 'break', bar: 20, of: 32, dropIn: 13 });
+  device.close();
+  await new Promise((r) => setTimeout(r, 50));
+  await nextState(phone);
+  assert.deepEqual((await nextState(phone)).music, { running: false }, 'no bridge, nothing conducting');
+  await relay.close();
+});

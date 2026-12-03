@@ -29,6 +29,11 @@
   button.on { background:var(--accent); color:#111; border-color:var(--accent); }
   .legend { color:var(--dim); margin-top:14px; }
   .send { visibility:hidden; } body.mapping .send { visibility:visible; }
+  .cond { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:12px; display:grid; gap:10px; }
+  .cond .row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .cond h2 { font-size:15px; margin:0; }
+  #condStatus { color:var(--dim); font-variant-numeric:tabular-nums; }
+  #steerWords { flex:1; min-width:220px; background:#0c0e10; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 10px; font:inherit; }
 </style>
 </head>
 <body>
@@ -44,6 +49,20 @@
   <button id="mapping" title="Pauses normal output so you can map one axis at a time in Live">MIDI mapping mode</button>
   <button id="reset" title="Returns every axis to the centre for everyone">Reset crowd to centre</button>
 </div>
+
+<section class="cond">
+  <div class="row">
+    <h2>Conductor</h2>
+    <span id="condStatus"></span>
+  </div>
+  <div class="row">
+    <button id="condStart">Start</button>
+    <button id="condStop">Stop</button>
+    <input id="steerWords" placeholder="darker · fuller · simpler · more complex · techno · melodic · new chapter · home" autocomplete="off">
+    <button id="condDrop" title="A breakdown with a snare roll, then the drop (about 16 bars)">Drop</button>
+    <button id="condCrowd" title="Crowd Energy, Colour and Complexity also lean the music from the next phrase">Crowd leans the music</button>
+  </div>
+</section>
 
 <div id="axes"></div>
 <p class="legend">Grey band: the range you allow. Thin line: where the crowd is. Orange: what Ableton is receiving.</p>
@@ -83,6 +102,15 @@ function build(state) {
   $('#glide').addEventListener('input', (e) => { $('#glideOut').textContent = e.target.value + ' s'; post('/glide', { seconds: +e.target.value }); });
   $('#mapping').addEventListener('click', () => post('/mapping', { on: !document.body.classList.contains('mapping') }));
   $('#reset').addEventListener('click', () => post('/reset'));
+  $('#condStart').addEventListener('click', () => post('/conductor', { run: true }));
+  $('#condStop').addEventListener('click', () => post('/conductor', { run: false }));
+  $('#condDrop').addEventListener('click', () => post('/steer', { words: 'drop' }));
+  $('#condCrowd').addEventListener('click', () => post('/conductor', { crowd: !$('#condCrowd').classList.contains('on') }));
+  $('#steerWords').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.value.trim()) return;
+    post('/steer', { words: e.target.value });
+    e.target.value = '';
+  });
   built = true;
 }
 
@@ -95,6 +123,7 @@ function render(state) {
   document.body.classList.toggle('mapping', state.mapping);
   $('#mapping').classList.toggle('on', state.mapping);
   if (!dragging) { $('#glide').value = state.glide; $('#glideOut').textContent = state.glide + ' s'; }
+  renderConductor(state.conductor);
   for (const a of state.axes) {
     const el = $(`.axis[data-id="${a.id}"]`);
     el.classList.toggle('frozen', a.freeze);
@@ -108,6 +137,18 @@ function render(state) {
       input.nextElementSibling.textContent = pct(a[input.dataset.k]);
     }
   }
+}
+
+const NAMES = { intro: 'Intro', build: 'Build', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };
+function renderConductor(c) {
+  if (!c) return;
+  const s = c.scene, m = c.music, clock = c.clock;
+  const lean = Object.entries(c.crowd).filter(([, v]) => v).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(' ');
+  const where = m.running ? `${NAMES[m.section]} bar ${m.bar}/${m.of}${m.dropIn !== null ? ` · drop in ${m.dropIn} bars` : ''}` : 'stopped';
+  const clockText = clock.source === 'none' ? 'no clock yet: press Play in Live' : `${clock.source} clock${clock.playing ? `, bar ${clock.bar}` : ', stopped'}`;
+  $('#condStatus').textContent = `${where} · ${clockText} · energy ${s.energy}${s.breakdown ? ' (breakdown)' : ''} · ${s.mode} · tone ${s.tone} · busy ${s.busy} · chapter ${s.chapter + 1}${lean ? ` · crowd ${lean}` : ''}`;
+  $('#condStart').classList.toggle('on', c.running);
+  $('#condCrowd').classList.toggle('on', c.crowdOn);
 }
 
 setInterval(() => fetch('/state').then((r) => r.json()).then(render).catch(() => {

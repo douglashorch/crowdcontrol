@@ -92,3 +92,33 @@ test('steering words', () => {
   assert.equal(steer(home(), 'fuller').scene.bias, 1);
   assert.equal(steer(home(), 'banana').flags.understood, false);
 });
+
+test('the crowd leans the music only on a clear push, from the next phrase', async () => {
+  const { crowdLean, withCrowd } = await import('../conductor/form.js');
+  assert.deepEqual(crowdLean({ energy: 0.6, colour: 0.4, complexity: 0.55 }), { energy: 0, tone: 0, busy: 0 });
+  assert.deepEqual(crowdLean({ energy: 1, colour: 0, complexity: 0.9 }), { energy: 1, tone: -2, busy: 1 });
+  assert.deepEqual(crowdLean({ colour: 0.7 }).tone, 1);
+  const s = withCrowd({ ...home(), energy: 5, tone: -2 }, { energy: 1, tone: -1, busy: 0 });
+  assert.deepEqual([s.energy, s.tone], [5, -2], 'stays in range');
+
+  // the crowd pushes darker at bar 3: heard at the phrase on bar 9, not before
+  const { sent, c } = play(16, { at: { 3: (k) => k.setCrowd({ colour: 0 }) } });
+  const octave = sent.filter((m) => m.key === 'cine.octave' && m.value === -1);
+  assert.equal(octave.length, 1);
+  assert.equal(octave[0].bar + 1, 9);
+  assert.equal(c.crowd.tone, -2);
+
+  // with the crowd switched off, nothing leans
+  const off = play(16, { at: { 1: (k) => { k.crowdOn = false; k.setCrowd({ colour: 0 }); } } });
+  assert.ok(!off.sent.some((m) => m.key === 'cine.octave' && m.value === -1));
+});
+
+test('the phones see where the song is and when the drop lands', () => {
+  const { c } = play(12, { at: { 10: (k) => k.steer('drop') } });
+  const m = c.music();
+  assert.equal(m.running, true);
+  assert.equal(m.dropIn, 25 - c.bar, 'next phrase starts bar 17, its 8 bars are the roll, drop on 25');
+  const after = play(40, { at: { 10: (k) => k.steer('drop') } });
+  assert.equal(after.c.music().dropIn, null, 'cleared once the drop lands');
+  assert.equal(after.c.section, 'drop');
+});

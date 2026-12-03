@@ -4,7 +4,7 @@
 // POST /plan). Moves go out on the last clock pulse before the downbeat, so
 // they land on beat 1. Feed it clock positions with onTick(); it calls
 // send(move) for each change. No MIDI or timers in here.
-import { PHRASE, SECTION, home, render, diff, nextPhrase, steer as steerScene } from './form.js';
+import { PHRASE, SECTION, home, render, diff, nextPhrase, steer as steerScene, crowdLean, withCrowd } from './form.js';
 
 // Small seeded random generator, so a run can be repeated in tests.
 export function seeded(seed = Date.now()) {
@@ -20,6 +20,7 @@ export function seeded(seed = Date.now()) {
 
 const ROLL_FILLS = [40, 70, 100, 127]; // snare lane 1 Fills over the last 4 bars of a break
 const SNARE_FILLS_HOME = 121; // his saved value in V1_3/V1_5
+const NO_LEAN = { energy: 0, tone: 0, busy: 0 };
 
 export class Conductor {
   constructor({ send, log = () => {}, rng = seeded(), ticksPerBar = 96 } = {}) {
@@ -28,6 +29,8 @@ export class Conductor {
     this.rng = rng;
     this.ticksPerBar = ticksPerBar;
     this.running = false;
+    this.crowdOn = true; // the crowd's sliders lean the music
+    this.crowdNext = { ...NO_LEAN }; // the crowd's latest lean, used from the next phrase
     this.reset();
   }
 
@@ -41,6 +44,9 @@ export class Conductor {
     this.dirty = false; // steering waiting for the next bar
     this.override = null; // director's scene changes for the next phrase
     this.history = [];
+    this.bar = 1; // the bar about to start (or playing, between bar lines)
+    this.dropAt = null; // bar the next drop lands on, while a break runs
+    this.crowd = { ...NO_LEAN }; // the crowd's lean in use this phrase
   }
 
   start() {
@@ -67,6 +73,8 @@ export class Conductor {
   }
 
   barLine(bar) {
+    this.bar = bar;
+    if (this.dropAt !== null && bar >= this.dropAt) this.dropAt = null;
     if ((bar - 1) % PHRASE === 0) this.beginPhrase(bar);
     else if (this.dirty) this.apply(bar, 'steer');
     this.dirty = false;
@@ -75,12 +83,15 @@ export class Conductor {
   }
 
   beginPhrase(bar) {
+    this.bar = bar;
     const { scene, section, roll } = nextPhrase(this.scene, this.phrase, this.section, this.rng);
     this.scene = this.override ? { ...scene, ...this.override } : scene;
     this.override = null;
     this.section = section;
+    this.crowd = this.crowdOn ? { ...this.crowdNext } : { ...NO_LEAN };
     const pos = this.phrase % SECTION;
     this.planned = { bar, section, pos };
+    if (section === 'break' && this.dropAt === null) this.dropAt = bar + (SECTION - pos) * PHRASE;
     this.phrase += 1;
     this.apply(bar, `${section} ${pos + 1}/${SECTION}`);
     if (roll) {
@@ -96,11 +107,12 @@ export class Conductor {
   }
 
   apply(bar, why) {
-    const moves = diff(render(this.scene), this.sent);
+    const moves = diff(render(withCrowd(this.scene, this.crowd)), this.sent);
     for (const m of moves) this.emit(m);
     const s = this.scene;
     const what = moves.length ? moves.map(describe).join(', ') : 'no change';
-    this.log(`bar ${bar} · ${why} · energy ${s.energy}${s.breakdown ? ' (breakdown)' : ''} · ${s.mode} · tone ${s.tone} · busy ${s.busy} · chapter ${s.chapter + 1} · ${what}`);
+    const lean = Object.entries(this.crowd).filter(([, v]) => v).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`);
+    this.log(`bar ${bar} · ${why} · energy ${s.energy}${s.breakdown ? ' (breakdown)' : ''} · ${s.mode} · tone ${s.tone} · busy ${s.busy} · chapter ${s.chapter + 1}${lean.length ? ` · crowd ${lean.join(' ')}` : ''} · ${what}`);
     this.history.push({ bar, why, scene: { ...s }, moves: moves.length });
     if (this.history.length > 50) this.history.shift();
   }
@@ -121,6 +133,8 @@ export class Conductor {
       this.section = 'break';
       const want = flags.drop ? SECTION - 1 : SECTION - 2;
       while (this.phrase % SECTION !== want) this.phrase += 1;
+      const next = this.planned ? this.planned.bar + PHRASE : this.bar;
+      this.dropAt = next + (SECTION - want) * PHRASE;
     }
     this.dirty = true;
     this.log(`steer "${words}" -> ${flags.understood ? JSON.stringify(scene) : 'not understood'}${flags.drop ? ' + drop' : ''}${flags.break ? ' + break' : ''}`);
@@ -134,12 +148,33 @@ export class Conductor {
     this.log(`plan for next phrase: ${JSON.stringify(this.override)}`);
   }
 
+  // The crowd's sliders (0..1 per axis). Their lean is heard from the next phrase.
+  setCrowd(values) {
+    this.crowdNext = crowdLean(values);
+  }
+
+  // What the phones show: where the song is, and when the drop comes.
+  music() {
+    if (!this.running || !this.planned) return { running: false };
+    return {
+      running: true,
+      section: this.section,
+      bar: Math.max(1, this.planned.pos * PHRASE + (this.bar - this.planned.bar) + 1),
+      of: SECTION * PHRASE,
+      dropIn: this.dropAt === null ? null : Math.max(0, this.dropAt - this.bar),
+    };
+  }
+
   state() {
     return {
       running: this.running,
       section: this.section,
       phrase: this.planned,
       scene: this.scene,
+      crowdOn: this.crowdOn,
+      crowd: this.crowd,
+      crowdNext: this.crowdNext,
+      music: this.music(),
       history: this.history.slice(-8),
     };
   }

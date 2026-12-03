@@ -112,6 +112,27 @@ the room. The bridge only makes an outbound connection, so venue wifi or a
 phone hotspot is enough. If the connection drops, Live keeps the last values
 and the bridge reconnects by itself.
 
+## The crowd and the conductor
+
+The conductor (`conductor/`) plays the set in bars: drum lanes, Polymath
+sequencers and octaves, in an 8-bar phrase / 32-bar section song form. The
+crowd reaches it as well as the macros:
+
+- **Energy, Colour, Complexity** lean the music from the next phrase line
+  when the crowd pushes clearly away from the centre (more than 0.15):
+  one more or one fewer drum layer, darker or brighter octaves (Colour can
+  go two steps), busier or calmer sequencers.
+- Space and Texture stay on the macros only.
+- **Drops are the artist's only.** The phones have no Drop button; they
+  show the section, the bar, and "Drop in N bars" when one is coming.
+
+In the artist panel, the Conductor box starts and stops it, takes steering
+words (darker, fuller, simpler, more complex, techno, melodic, new chapter,
+home) and calls a drop. "Crowd leans the music" switches the crowd's lean
+off; the macros keep following the crowd either way.
+
+To let phones on the same wifi in, open `http://<this Mac's IP>:8080`.
+
 ## How votes are counted
 
 - Each tap nudges its axis by `0.06 / √(people voting in the last 30 s)`:

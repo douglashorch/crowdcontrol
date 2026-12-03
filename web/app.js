@@ -1,5 +1,7 @@
 const axesEl = document.getElementById('axes');
 const statusEl = document.getElementById('status');
+const $ = (id) => document.getElementById(id);
+const SECTIONS = { intro: 'Intro', build: 'Building', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };
 let socket;
 let retryMs = 500;
 
@@ -18,7 +20,19 @@ function build(axes) {
     .join('');
 }
 
+// Where the song is.
+function renderMusic(m) {
+  $('now').hidden = !m?.running;
+  if (!m?.running) return;
+  $('section').textContent = SECTIONS[m.section] ?? '';
+  $('where').textContent = m.dropIn !== null && m.dropIn !== undefined
+    ? (m.dropIn <= 1 ? 'Drop now' : `Drop in ${m.dropIn} bars`)
+    : m.bar && m.of ? `bar ${m.bar} of ${m.of}` : '';
+  $('progress').style.width = m.bar && m.of ? Math.min(100, (m.bar / m.of) * 100) + '%' : '0';
+}
+
 function render(state) {
+  renderMusic(state.music);
   statusEl.className = '';
   statusEl.textContent = state.people === 1 ? 'You are the only one here. It is all yours.' : `${state.people} people steering`;
   for (const [id, a] of Object.entries(state.axes)) {

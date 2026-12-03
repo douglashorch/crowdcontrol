@@ -35,4 +35,10 @@ button.tapped { animation: tap 0.35s ease-out; }
 button .push { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--hue); transform-origin: left; transform: scaleX(0); transition: transform 0.3s; }
 button:first-child .push { transform-origin: right; }
 @keyframes tap { from { background: var(--hue); color: #111; } to { background: #20242b; color: var(--text); } }
+#now { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+.now-text { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+#section { font-size: 17px; }
+#where { color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+.progress { height: 4px; border-radius: 2px; background: #0a0b0d; overflow: hidden; }
+#progress { height: 100%; width: 0; background: var(--text); opacity: 0.7; transition: width 0.5s; }
 @media (prefers-reduced-motion: reduce) { .fill, .dot, button .push { transition: none; } button.tapped { animation: none; } }

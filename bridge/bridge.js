@@ -12,7 +12,12 @@
 // clock on the virtual input "Crowd Control Clock" (Live: Preferences > Link,
 // Tempo & MIDI > Output "Crowd Control Clock" > Sync on), or a stand-in clock
 // at a fixed tempo. Panel endpoints: GET /conductor, POST /conductor
-// {run, soft, bpm}, POST /steer {words}, POST /plan {energy, mode, ...}.
+// {run, soft, bpm, crowd}, POST /steer {words}, POST /plan {energy, mode, ...}.
+//
+// The crowd reaches the conductor too: Energy, Colour and Complexity on the
+// phones lean the music from the next phrase (more lanes, darker/brighter,
+// busier). Drops stay the artist's. The bridge sends the song's position
+// back so the phones can show it.
 
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -62,6 +67,7 @@ async function loadSettings() {
   try {
     const saved = JSON.parse(await readFile(SETTINGS_FILE, 'utf8'));
     if (typeof saved.glide === 'number') settings.glide = saved.glide;
+    if (typeof saved.crowdSteers === 'boolean') settings.crowdSteers = saved.crowdSteers;
     for (const a of AXES) Object.assign(settings.axes[a.id], saved.axes?.[a.id]);
   } catch {
     // first run, or unreadable file: defaults
@@ -95,7 +101,18 @@ async function main() {
   if (process.argv.includes('--hold-axes')) settings.mapping = true;
   const shaper = new Shaper(AXES, settings);
   const status = { connected: false, people: 0, voting: 0 };
-  const save = () => writeFile(SETTINGS_FILE, JSON.stringify({ glide: settings.glide, axes: settings.axes }, null, 2)).catch(() => {});
+  const save = () => writeFile(SETTINGS_FILE, JSON.stringify({ glide: settings.glide, crowdSteers: settings.crowdSteers !== false, axes: settings.axes }, null, 2)).catch(() => {});
+
+  // --- conductor ---
+  const conductor = new Conductor({
+    log: (line) => console.log(`[conductor] ${line}`),
+    send: (m) => {
+      if (m.type === 'drum') actions.drum({ part: m.part, lane: m.lane, mute: m.mute });
+      else if (m.type === 'fills') actions.drum({ part: m.part, lane: m.lane, fills: m.fills });
+      else if (m.type === 'synth') actions.synth({ part: m.part, control: m.control, value: m.value });
+    },
+  });
+  conductor.crowdOn = settings.crowdSteers !== false;
 
   // --- relay connection, with reconnect ---
   let socket;
@@ -110,7 +127,9 @@ async function main() {
       if (msg.type !== 'state') return;
       status.people = msg.people;
       status.voting = msg.voting;
-      shaper.setCrowd(Object.fromEntries(Object.entries(msg.axes).map(([id, a]) => [id, a.value])));
+      const values = Object.fromEntries(Object.entries(msg.axes).map(([id, a]) => [id, a.value]));
+      shaper.setCrowd(values);
+      conductor.setCrowd(values);
     });
     socket.on('close', (code) => {
       if (status.connected) console.log('Relay connection lost, retrying...');
@@ -126,6 +145,10 @@ async function main() {
   setInterval(() => {
     for (const c of shaper.tick(TICK_MS / 1000)) midi.cc(c.cc, c.value);
   }, TICK_MS);
+  // the song's position, for the phones
+  setInterval(() => {
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'music', ...conductor.music() }));
+  }, 250);
 
   // --- artist panel ---
   const state = () => ({
@@ -134,6 +157,7 @@ async function main() {
     channel: MIDI_CHANNEL,
     glide: settings.glide,
     mapping: settings.mapping,
+    conductor: { ...conductor.state(), history: undefined, clock: clockState() },
     axes: AXES.map((a) => ({
       ...a,
       ...settings.axes[a.id],
@@ -185,15 +209,7 @@ async function main() {
     },
   };
 
-  // --- conductor ---
-  const conductor = new Conductor({
-    log: (line) => console.log(`[conductor] ${line}`),
-    send: (m) => {
-      if (m.type === 'drum') actions.drum({ part: m.part, lane: m.lane, mute: m.mute });
-      else if (m.type === 'fills') actions.drum({ part: m.part, lane: m.lane, fills: m.fills });
-      else if (m.type === 'synth') actions.synth({ part: m.part, control: m.control, value: m.value });
-    },
-  });
+  // --- clock ---
   const clock = new BarClock({
     onTick: (pos) => conductor.onTick(pos),
     onStart: (pos) => console.log(`[clock] start at bar ${pos.bar}`),
@@ -201,6 +217,7 @@ async function main() {
   });
   const softClock = new SoftClock(clock);
   let liveClockSeen = false;
+  const clockState = () => ({ ...clock.position(), playing: clock.playing, source: liveClockSeen ? 'Live' : softClock.running ? 'stand-in' : 'none' });
   midi.onClock((msg) => {
     if (!liveClockSeen) {
       liveClockSeen = true;
@@ -210,8 +227,13 @@ async function main() {
     clock.handle(msg);
   });
   Object.assign(actions, {
-    // { run: true|false, soft: true, bpm: 129 }. soft = stand-in clock when Live sends none.
-    conductor({ run, soft, bpm }) {
+    // { run: true|false, soft: true, bpm: 129, crowd: true|false }. soft = stand-in
+    // clock when Live sends none; crowd = whether the crowd leans the music.
+    conductor({ run, soft, bpm, crowd }) {
+      if (typeof crowd === 'boolean') {
+        conductor.crowdOn = settings.crowdSteers = crowd;
+        save();
+      }
       if (run === false) {
         conductor.stop();
         softClock.stop();
@@ -231,7 +253,7 @@ async function main() {
   http
     .createServer(async (req, res) => {
       if (req.method === 'GET' && req.url === '/conductor') {
-        const body = { ...conductor.state(), clock: { ...clock.position(), playing: clock.playing, source: liveClockSeen ? 'Live' : softClock.running ? 'stand-in' : 'none' } };
+        const body = { ...conductor.state(), clock: clockState() };
         res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
       } else if (req.method === 'GET' && req.url === '/state') {
         res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(state()));
