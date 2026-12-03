@@ -1,8 +1,9 @@
 # Crowd Control
 
 Let an audience steer a live Ableton set from their phones. People press
-three pairs of opposite buttons: Darker ↔ Brighter, Chill ↔ Intense,
-Simpler ↔ Busier. Every 8 bars
+five mood pairs, each with a − and a + button: Darker ↔ Lighter,
+Calmer ↔ More intense, Simpler ↔ Busier, Intimate ↔ Vast, Smoother ↔ Grittier.
+− pushes toward the first word, + toward the second. Every 8 bars
 the conductor moves the song a small step the room's way, as far as the
 artist's Crowd amount allows.
 
@@ -117,11 +118,14 @@ retries by itself.
 
 ## The crowd and the conductor
 
-The audience gets three pairs of opposite buttons: **Darker ↔ Brighter**,
-**Chill ↔ Intense**, **Simpler ↔ Busier** (`shared/buttons.js`). There are
-no sliders. Each press is a signal, and each pair moves only its own thing:
-tone (octaves and the Colour macro), energy (drum layers and the Energy
-macro), complexity (sequencer variation and the Complexity macro).
+The audience gets five mood pairs, each with a − and a + button:
+**Darker ↔ Lighter**, **Calmer ↔ More intense**, **Simpler ↔ Busier**,
+**Intimate ↔ Vast**, **Smoother ↔ Grittier** (`shared/buttons.js`). − pushes
+toward the first word, + toward the second. There are no sliders. Each press
+is a signal, and each pair moves only its own thing: tone (octaves and the
+Colour macro), energy (drum layers and the Energy macro), complexity
+(sequencer variation and the Complexity macro), space (the Space macro
+only) and texture (the Texture macro only).
 
 - The conductor (`conductor/`) plays the set in bars and counts the votes
   of each 8-bar phrase. At each phrase line, each button gains pressure
@@ -134,8 +138,9 @@ macro), complexity (sequencer variation and the Complexity macro).
 - **Crowd amount** (artist panel): at 100% a room that all presses one
   button moves the song one step every 8 bars; at 25% (the default), one
   step every 32 bars; at 0, the votes do nothing.
-- The room's steps also move the crowd macros (Colour, Energy, Complexity,
-  CC 20–22) by 0.1 per step, gliding. Space and Texture stay at centre.
+- The room's steps also move the five crowd macros (CC 20–24) by 0.1 per
+  step, gliding. Space and Texture move only their macros, so they do
+  nothing you can hear while the bridge runs with `--hold-axes`.
 - **Drops are the artist's only.** The phones show the section, the bar,
   "Drop in N bars", how close each button is to a step, and the room's
   last step.

@@ -1,13 +1,13 @@
-// The audience page: three pairs of opposite buttons and where the song is. Talks to the
+// The audience page: five mood pairs, each with a minus and a plus button, and where the song is. Talks to the
 // relay's API (relay/api.js) with plain requests, so it runs on Vercel.
-const BUTTONS = [
-  { id: 'darker', label: 'Darker' },
-  { id: 'brighter', label: 'Brighter' },
-  { id: 'chill', label: 'Chill' },
-  { id: 'intense', label: 'Intense' },
-  { id: 'simpler', label: 'Simpler' },
-  { id: 'busier', label: 'Busier' },
+const PAIRS = [
+  { axis: 'colour', low: ['darker', 'Darker'], high: ['lighter', 'Lighter'] },
+  { axis: 'energy', low: ['calmer', 'Calmer'], high: ['intense', 'More intense'] },
+  { axis: 'complexity', low: ['simpler', 'Simpler'], high: ['busier', 'Busier'] },
+  { axis: 'space', low: ['intimate', 'Intimate'], high: ['vast', 'Vast'] },
+  { axis: 'texture', low: ['smoother', 'Smoother'], high: ['grittier', 'Grittier'] },
 ]; // keep in step with shared/buttons.js
+const BUTTONS = PAIRS.flatMap((p) => [p.low, p.high]).map(([id, label]) => ({ id, label }));
 const SECTIONS = { intro: 'Intro', build: 'Building', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };
 const $ = (id) => document.getElementById(id);
 
@@ -15,8 +15,13 @@ const $ = (id) => document.getElementById(id);
 const voter = localStorage.getItem('voter') ?? Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 localStorage.setItem('voter', voter);
 
-$('buttons').innerHTML = BUTTONS.map((b) => `
-  <button data-id="${b.id}"><span class="label">${b.label}</span><span class="pressure"></span></button>`).join('');
+// One row per mood pair: minus sits by the low word, plus by the high word.
+$('buttons').innerHTML = PAIRS.map((p) => `
+  <section class="pair" data-axis="${p.axis}">
+    <button data-id="${p.low[0]}" aria-label="${p.low[1]}">−<span class="pressure"></span></button>
+    <div class="words"><span>${p.low[1]}</span><span>${p.high[1]}</span></div>
+    <button data-id="${p.high[0]}" aria-label="${p.high[1]}">+<span class="pressure"></span></button>
+  </section>`).join('');
 
 $('buttons').addEventListener('click', (e) => {
   const button = e.target.closest('button');

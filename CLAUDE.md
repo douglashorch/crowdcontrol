@@ -1,7 +1,7 @@
 # Crowd Control
 
 An audience steers a live Ableton set from their phones. Phones press
-three pairs of opposite buttons (`shared/buttons.js`, no sliders, no Drop button: drops are the
+five mood pairs, each with a − and a + button (`shared/buttons.js`, no sliders, no Drop button: drops are the
 artist's only) → vote API (`relay/api.js`; Vercel Functions in `api/`, or
 `relay/server.js` on the laptop) → bridge on the Mac (`bridge/`) polls it →
 the conductor (`conductor/`) turns each phrase's votes into small steps,

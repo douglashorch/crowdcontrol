@@ -20,7 +20,7 @@ test('votes: one per phone per second, any button; take() empties the box', asyn
 test('only known music fields reach the phones', () => {
   assert.deepEqual(pickMusic({ running: false, section: 'drop' }), { running: false });
   const m = pickMusic({ running: true, section: 'nope', bar: 3, of: 32, dropIn: null, pressure: { darker: 2, evil: 1 }, moved: '<b>', x: 1 });
-  assert.deepEqual(m, { running: true, section: null, bar: 3, of: 32, dropIn: null, pressure: { darker: 1, brighter: 0, chill: 0, intense: 0, simpler: 0, busier: 0 }, moved: null });
+  assert.deepEqual(m, { running: true, section: null, bar: 3, of: 32, dropIn: null, pressure: { darker: 1, lighter: 0, calmer: 0, intense: 0, simpler: 0, busier: 0, intimate: 0, vast: 0, smoother: 0, grittier: 0 }, moved: null });
 });
 
 test('shaper: glide, influence, range, freeze and mapping mode', () => {

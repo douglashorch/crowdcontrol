@@ -51,7 +51,7 @@ export class Conductor {
     this.dropAt = null; // bar the next drop lands on, while a break runs
     this.votes = {}; // button -> votes in the phrase now playing
     this.pressure = {}; // button -> 0..1+; a step happens when it reaches 1
-    this.crowdSteps = { colour: 0, energy: 0, complexity: 0 }; // the room's steps so far, per crowd macro
+    this.crowdSteps = { colour: 0, energy: 0, complexity: 0, space: 0, texture: 0 }; // the room's steps so far, per crowd macro
     this.lastCrowd = null; // { button, bar } of the room's last step
   }
 

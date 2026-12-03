@@ -191,7 +191,7 @@ async function main() {
     },
     // Forget the room's steps and votes: crowd macros glide back to centre.
     reset() {
-      conductor.crowdSteps = { colour: 0, energy: 0, complexity: 0 };
+      conductor.crowdSteps = { colour: 0, energy: 0, complexity: 0, space: 0, texture: 0 };
       conductor.pressure = {};
       conductor.votes = {};
     },

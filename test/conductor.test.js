@@ -109,7 +109,7 @@ test('votes nudge the song one step, scaled by the Crowd amount', () => {
   assert.equal(quarter.c.scene.tone, -1);
 
   // a split room pulls nowhere; amount 0 ignores votes
-  const split = play(17, { at: { 3: (k) => { k.amount = 1; k.addVotes({ darker: 3, brighter: 3 }); } } });
+  const split = play(17, { at: { 3: (k) => { k.amount = 1; k.addVotes({ darker: 3, lighter: 3 }); } } });
   assert.equal(split.c.lastCrowd, null);
   const zero = play(17, { at: { 3: (k) => { k.amount = 0; k.addVotes({ darker: 9 }); } } });
   assert.equal(zero.c.lastCrowd, null);
@@ -122,8 +122,12 @@ test('votes nudge the song one step, scaled by the Crowd amount', () => {
   const busy = play(17, { at: { 3: (k) => { k.amount = 1; k.scene.busy = 2; k.addVotes({ simpler: 4 }); } } });
   assert.equal(busy.c.lastCrowd.button, 'simpler');
   assert.equal(busy.c.crowdSteps.complexity, -1);
-  const pull = play(17, { at: { 3: (k) => { k.amount = 1; k.addVotes({ intense: 3, chill: 3 }); } } });
-  assert.equal(pull.c.lastCrowd, null, 'Chill and Intense cancel');
+  const pull = play(17, { at: { 3: (k) => { k.amount = 1; k.addVotes({ intense: 3, calmer: 3 }); } } });
+  assert.equal(pull.c.lastCrowd, null, 'Calmer and More intense cancel');
+  // Space and Texture move only their macros
+  const vast = play(17, { at: { 3: (k) => { k.amount = 1; k.addVotes({ vast: 4 }); } } });
+  assert.equal(vast.c.lastCrowd.button, 'vast');
+  assert.equal(vast.c.crowdMacros().space, 0.6);
 });
 
 test('the phones see where the song is and when the drop lands', () => {
