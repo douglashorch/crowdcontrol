@@ -39,8 +39,21 @@ git fetch origin
 git checkout -f -t origin/claude/crowd-control-v1
 ```
 
-After that, `npm run sync` (or `sh scripts/sync.sh`) commits any sets you
-saved in Live, pulls changes from GitHub and pushes yours.
+Then turn on auto-sync, so every save in Live uploads to GitHub:
+
+```sh
+sh scripts/install-autosync.sh
+```
+
+It asks for your name and email the first time, installs a background job
+that watches the project folder, and runs a first sync. A notification
+confirms each upload. Log: `~/Library/Logs/crowdcontrol-sync.log`. Remove it
+with `sh scripts/install-autosync.sh --remove`.
+
+To sync by hand instead, run `sh scripts/sync.sh`. Changes pushed from
+GitHub arrive on the next save or manual sync. New versions of a set are
+written as new files (V1_3, V1_4, ...) so a pull never changes the set you
+have open.
 
 ## Try it on one laptop (macOS)
 
@@ -118,7 +131,7 @@ fine for a room; it is not abuse-proof for a public stream.
 - `bridge/`: MIDI output, shaping and the artist panel
 - `FM-CrowdControl_V1_1 Project/`: the Live sets (samples are not in git)
 - `sets/flowmaster-mapping.json` and `tools/als_map.py`: which macros each axis drives, and the script that writes it into a set
-- `scripts/sync.sh`: two-way sync with GitHub
+- `scripts/sync.sh`, `scripts/install-autosync.sh`: two-way sync with GitHub, by hand or on every save
 - `tools/als_inspect.py`: prints the tracks, racks, macros and MIDI mappings in a `.als`
 - `test/`: `npm test`
 
