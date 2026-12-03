@@ -100,3 +100,17 @@ These need a Max for Live device listening to the same CCs:
 - **Drum density.** The Chronology rack's Trig and Steps macros look like
   the right Complexity and Energy controls for drums, but their effect needs
   hearing first.
+
+## Building the mapped set
+
+`sets/FM-CrowdControl_V1_2.als` is `V1_1` with the table above written in,
+from `sets/flowmaster-mapping.json`:
+
+```sh
+python3 tools/als_map.py sets/FM-CrowdControl_V1_1.als sets/flowmaster-mapping.json sets/FM-CrowdControl_V1_2.als
+```
+
+The script adds Live's own mapping entries to those 21 macros and sets their
+min/max; nothing else in the file changes. To change a range, edit the JSON
+and run it again. Copy the result into the `FM-CrowdControl_V1_1 Project`
+folder before opening it, so Live finds the project's samples.

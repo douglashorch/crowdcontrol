@@ -1,0 +1,30 @@
+{
+  "channel": 15,
+  "mappings": [
+    { "cc": 20, "track": "BASS SYNTH", "macro": 7, "min": 40, "max": 88 },
+    { "cc": 20, "track": "LEAD SYNTH", "macro": 7, "min": 24, "max": 104 },
+    { "cc": 20, "track": "CINE SYNTH", "macro": 7, "min": 24, "max": 104 },
+    { "cc": 20, "track": "DRUMS", "macro": 7, "min": 34, "max": 94 },
+
+    { "cc": 21, "track": "DRUMS", "macro": 4, "min": 20, "max": 90 },
+    { "cc": 21, "track": "DRUMS", "macro": 6, "min": 0, "max": 60 },
+    { "cc": 21, "track": "BASS SYNTH", "macro": 3, "min": 52, "max": 112 },
+    { "cc": 21, "track": "LEAD SYNTH", "macro": 3, "min": 44, "max": 104 },
+    { "cc": 21, "track": "CINE SYNTH", "macro": 3, "min": 24, "max": 84 },
+
+    { "cc": 22, "track": "BASS SYNTH", "macro": 2, "min": 32, "max": 92 },
+    { "cc": 22, "track": "LEAD SYNTH", "macro": 2, "min": 0, "max": 40 },
+    { "cc": 22, "track": "CINE SYNTH", "macro": 2, "min": 0, "max": 40 },
+    { "cc": 22, "track": "LEAD SYNTH", "macro": 6, "min": 0, "max": 40 },
+    { "cc": 22, "track": "CINE SYNTH", "macro": 6, "min": 15, "max": 75 },
+
+    { "cc": 23, "track": "LEAD SYNTH", "macro": 8, "min": 8, "max": 68 },
+    { "cc": 23, "track": "CINE SYNTH", "macro": 8, "min": 10, "max": 70 },
+    { "cc": 23, "track": "DRUMS", "macro": 8, "min": 0, "max": 30 },
+
+    { "cc": 24, "track": "BASS SYNTH", "macro": 4, "min": 2, "max": 62 },
+    { "cc": 24, "track": "LEAD SYNTH", "macro": 4, "min": 32, "max": 92 },
+    { "cc": 24, "track": "CINE SYNTH", "macro": 4, "min": 33, "max": 93 },
+    { "cc": 24, "track": "DRUMS", "macro": 5, "min": 0, "max": 46 }
+  ]
+}
