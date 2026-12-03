@@ -6,6 +6,7 @@
 //   CROWD_KEY   key the relay expects, if it has one
 //   PANEL_PORT  artist panel port (default 4747, localhost only)
 //   --dry-run   print CCs instead of opening a MIDI port
+//   --hold-axes start with the crowd axes paused; drum commands still go out
 
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -73,6 +74,9 @@ async function main() {
 
   const midi = await openMidi(dryRun);
   const settings = await loadSettings();
+  // --hold-axes: start with the crowd axes paused (as in mapping mode), so
+  // only drum commands reach Live until the panel switches mapping off.
+  if (process.argv.includes('--hold-axes')) settings.mapping = true;
   const shaper = new Shaper(AXES, settings);
   const status = { connected: false, people: 0, voting: 0 };
   const save = () => writeFile(SETTINGS_FILE, JSON.stringify({ glide: settings.glide, axes: settings.axes }, null, 2)).catch(() => {});
