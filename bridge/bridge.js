@@ -89,7 +89,7 @@ const readBody = (req) =>
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
   const relayUrl = (process.env.RELAY_URL ?? 'http://localhost:8080').replace(/^ws/, 'http').replace(/\/$/, '');
-  const key = process.env.CROWD_KEY ?? '';
+  const key = (process.env.CROWD_KEY ?? '').trim();
   const panelPort = Number(process.env.PANEL_PORT ?? 4747);
 
   const midi = await openMidi(dryRun);

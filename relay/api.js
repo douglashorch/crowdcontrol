@@ -33,6 +33,7 @@ export function pickMusic(m = {}) {
 }
 
 export function makeApi(store, { key = '', requireKey = false } = {}) {
+  key = String(key).trim(); // a pasted key may carry a line break
   return {
     async vote(req) {
       const { voter, button } = await readJson(req);
