@@ -26,8 +26,12 @@ and project info are gitignored.
 
 ## Working on a set
 
-- Live must not have the file open while it is edited on disk. Write
-  changes as a new version (`FM-CrowdControl_V1_3.als`, ...), never over
+- Reloading the set in Live takes several minutes, so prefer editing the
+  set that is already open: drive Live on screen (computer use, with the
+  user's OK) and let the user save. Cut a new version file only after a
+  batch of changes or at a clear milestone, not for each small change.
+- When a change must be made on disk, Live must not have that file open.
+  Write it as a new version (`FM-CrowdControl_V1_4.als`, ...), never over
   the file the user has open.
 - Edit `.als` files as text with minimal insertions (see `tools/als_map.py`)
   so everything else stays byte for byte identical, and check the result
