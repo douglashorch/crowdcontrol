@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 import { AXES, MIDI_CHANNEL } from '../shared/axes.js';
 import { DRUM_CHANNEL, muteCC, fillsCC } from '../shared/drums.js';
+import { SYNTH_CHANNEL, synthCC } from '../shared/synths.js';
 import { Shaper, defaultSettings } from './shaper.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -161,6 +162,11 @@ async function main() {
       const m = typeof mute === 'boolean' ? muteCC(part, Number(lane), mute) : null;
       const f = fills !== undefined ? fillsCC(part, Number(lane), Number(fills)) : null;
       for (const c of [m, f]) if (c) midi.ccOn(DRUM_CHANNEL, c.cc, c.value);
+    },
+    // Polymath on Bass / Lead / Cine: { part, control, value }, see shared/synths.js.
+    synth({ part, control, value }) {
+      const c = synthCC(part, control, value);
+      if (c) midi.ccOn(SYNTH_CHANNEL, c.cc, c.value);
     },
   };
 
