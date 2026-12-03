@@ -109,8 +109,16 @@ in `.crowd-key` (gitignored); the same value must be `CROWD_KEY` on the
 Vercel project. Start the bridge against Vercel with:
 
 ```sh
-sh scripts/bridge-vercel.sh --hold-axes
+sh scripts/bridge-vercel.sh
 ```
+
+The five moods drive 21 rack macros on DRUMS, BASS SYNTH, LEAD SYNTH and
+CINE SYNTH (channel 15, CC 20–24, already mapped in V1_5; table in
+[docs/flowmaster-mapping.md](docs/flowmaster-mapping.md)). Live's Takeover
+Mode is Value Scaling, so a crowd step never makes a macro jump: it nudges
+the macro from wherever it is, including where you left it by hand. Turn a
+knob on Push and your setting stands; the room only nudges from there.
+Add `--hold-axes` to start with the macros paused.
 
 The bridge only makes outbound requests, so venue wifi or a phone hotspot
 is enough. If the connection drops, the song keeps playing and the bridge
@@ -139,8 +147,7 @@ only) and texture (the Texture macro only).
   button moves the song one step every 8 bars; at 25% (the default), one
   step every 32 bars; at 0, the votes do nothing.
 - The room's steps also move the five crowd macros (CC 20–24) by 0.1 per
-  step, gliding. Space and Texture move only their macros, so they do
-  nothing you can hear while the bridge runs with `--hold-axes`.
+  step, gliding. Space and Texture move only their macros.
 - **Drops are the artist's only.** The phones show the section, the bar,
   "Drop in N bars", how close each button is to a step, and the room's
   last step.
