@@ -1,10 +1,11 @@
-// The audience page: five vote buttons and where the song is. Talks to the
+// The audience page: three pairs of opposite buttons and where the song is. Talks to the
 // relay's API (relay/api.js) with plain requests, so it runs on Vercel.
 const BUTTONS = [
   { id: 'darker', label: 'Darker' },
   { id: 'brighter', label: 'Brighter' },
-  { id: 'harder', label: 'Harder' },
-  { id: 'calmer', label: 'Calmer' },
+  { id: 'chill', label: 'Chill' },
+  { id: 'intense', label: 'Intense' },
+  { id: 'simpler', label: 'Simpler' },
   { id: 'busier', label: 'Busier' },
 ]; // keep in step with shared/buttons.js
 const SECTIONS = { intro: 'Intro', build: 'Building', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };

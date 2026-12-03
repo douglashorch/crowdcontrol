@@ -27,10 +27,10 @@ main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1
 main.idle { opacity: 0.5; }
 [data-id=darker] { --hue: #7f8cff; }
 [data-id=brighter] { --hue: #f6c453; }
-[data-id=harder] { --hue: #ff6b5e; }
-[data-id=calmer] { --hue: #5fd3a6; }
-[data-id=busier] { --hue: #b48cff; grid-column: 1 / -1; }
-
+[data-id=chill] { --hue: #5fd3a6; }
+[data-id=intense] { --hue: #ff6b5e; }
+[data-id=simpler] { --hue: #8fd0ff; }
+[data-id=busier] { --hue: #b48cff; }
 button { position: relative; overflow: hidden; min-height: 92px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 20px; font-weight: 650; letter-spacing: 0.01em; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 button::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--hue); }
 button:active { transform: scale(0.97); }

@@ -180,7 +180,7 @@ export class Conductor {
     const top = BUTTONS.filter((b) => this.pressure[b.id] >= 1).sort((a, b) => this.pressure[b.id] - this.pressure[a.id])[0];
     if (!top) return null;
     this.pressure[top.id] -= 1;
-    this.scene = steerScene(this.scene, top.word).scene;
+    this.scene = stepScene(this.scene, top.step);
     this.crowdSteps[top.axis] = clamp(this.crowdSteps[top.axis] + top.dir, -3, 3);
     this.lastCrowd = { button: top.id, bar };
     return top.id;
@@ -220,6 +220,19 @@ export class Conductor {
       history: this.history.slice(-8),
     };
   }
+}
+
+// One step of a crowd button: tone -2..2, energy 0..5 (kept as bias too, so the
+// form keeps the room's lean), busy 0..3. At an edge the step changes nothing.
+function stepScene(scene, step) {
+  const s = { ...scene };
+  if (step.tone) s.tone = clamp(s.tone + step.tone, -2, 2);
+  if (step.energy) {
+    s.bias = clamp((s.bias ?? 0) + step.energy, -2, 2);
+    s.energy = clamp(s.energy + step.energy, 0, 5);
+  }
+  if (step.busy) s.busy = clamp(s.busy + step.busy, 0, 3);
+  return s;
 }
 
 function describe(m) {

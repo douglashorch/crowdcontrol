@@ -117,6 +117,13 @@ test('votes nudge the song one step, scaled by the Crowd amount', () => {
   // already at the darkest: Darker votes change nothing more
   const edge = play(17, { at: { 3: (k) => { k.amount = 1; k.scene.tone = -2; k.addVotes({ darker: 5 }); } } });
   assert.equal(edge.c.scene.tone, -2);
+
+  // each pair is a pair of opposites that touch only their own control
+  const busy = play(17, { at: { 3: (k) => { k.amount = 1; k.scene.busy = 2; k.addVotes({ simpler: 4 }); } } });
+  assert.equal(busy.c.lastCrowd.button, 'simpler');
+  assert.equal(busy.c.crowdSteps.complexity, -1);
+  const pull = play(17, { at: { 3: (k) => { k.amount = 1; k.addVotes({ intense: 3, chill: 3 }); } } });
+  assert.equal(pull.c.lastCrowd, null, 'Chill and Intense cancel');
 });
 
 test('the phones see where the song is and when the drop lands', () => {

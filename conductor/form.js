@@ -188,7 +188,7 @@ export function steer(scene, word) {
     s.bias = clamp((s.bias ?? 0) + 1, -2, 2);
     s.energy = clamp(s.energy + 1, 0, 5);
   }
-  if (/simpl|strip|calm|minimal|softer/.test(w)) {
+  if (/simpl|strip|calm|chill|minimal|softer/.test(w)) {
     s.bias = clamp((s.bias ?? 0) - 1, -2, 2);
     s.energy = clamp(s.energy - 1, 0, 5);
     s.busy = clamp(s.busy - 1, 0, 3);

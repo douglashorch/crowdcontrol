@@ -1,7 +1,8 @@
 # Crowd Control
 
-Let an audience steer a live Ableton set from their phones. People vote
-with five buttons (Darker, Brighter, Harder, Calmer, Busier). Every 8 bars
+Let an audience steer a live Ableton set from their phones. People press
+three pairs of opposite buttons: Darker ↔ Brighter, Chill ↔ Intense,
+Simpler ↔ Busier. Every 8 bars
 the conductor moves the song a small step the room's way, as far as the
 artist's Crowd amount allows.
 
@@ -116,16 +117,19 @@ retries by itself.
 
 ## The crowd and the conductor
 
-The audience gets five buttons: **Darker, Brighter, Harder, Calmer,
-Busier** (`shared/buttons.js`). There are no sliders. Each tap is a vote.
+The audience gets three pairs of opposite buttons: **Darker ↔ Brighter**,
+**Chill ↔ Intense**, **Simpler ↔ Busier** (`shared/buttons.js`). There are
+no sliders. Each press is a signal, and each pair moves only its own thing:
+tone (octaves and the Colour macro), energy (drum layers and the Energy
+macro), complexity (sequencer variation and the Complexity macro).
 
 - The conductor (`conductor/`) plays the set in bars and counts the votes
   of each 8-bar phrase. At each phrase line, each button gains pressure
-  equal to its share of the votes times your **Crowd amount**. A vote for
-  Darker also takes pressure off Brighter (and Harder off Calmer). Buttons
+  equal to its share of the votes times your **Crowd amount**. A press on
+  one side of a pair also takes pressure off the other side. Buttons
   nobody pressed lose half their pressure.
 - When a button's pressure reaches 1, the song moves **one step** that way,
-  from where it is now, with the same words you use (`darker`, `harder`, ...).
+  from where it is now.
   At the darkest shade, Darker changes nothing more. One step per phrase at most.
 - **Crowd amount** (artist panel): at 100% a room that all presses one
   button moves the song one step every 8 bars; at 25% (the default), one
