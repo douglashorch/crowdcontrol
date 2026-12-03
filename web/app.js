@@ -1,4 +1,5 @@
-// The audience page: five mood pairs, each with a minus and a plus button, and where the song is. Talks to the
+// The audience page: five moods, each with a minus and a plus button. The crowd hears
+// the song; where it is (section, bars, drop) shows only on the artist panel. Talks to the
 // relay's API (relay/api.js) with plain requests, so it runs on Vercel.
 const PAIRS = [
   { axis: 'colour', name: 'Color', low: ['darker', 'Darker'], high: ['lighter', 'Lighter'] },
@@ -8,7 +9,6 @@ const PAIRS = [
   { axis: 'texture', name: 'Texture', low: ['smoother', 'Smoother'], high: ['grittier', 'Grittier'] },
 ]; // keep in step with shared/buttons.js
 const BUTTONS = PAIRS.flatMap((p) => [p.low, p.high]).map(([id, label]) => ({ id, label }));
-const SECTIONS = { intro: 'Intro', build: 'Building', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };
 const $ = (id) => document.getElementById(id);
 
 // One id per phone, so the relay can count one vote per second per phone.
@@ -36,15 +36,11 @@ $('buttons').addEventListener('click', (e) => {
 function render({ music: m, voting }) {
   $('status').className = '';
   $('status').textContent = !m.running ? 'The music is not being steered right now.' : voting <= 1 ? 'Your votes steer the music.' : `${voting} people voting`;
-  $('now').hidden = !m.running;
   $('buttons').classList.toggle('idle', !m.running);
   if (!m.running) {
     $('moved').textContent = '';
     return;
   }
-  $('section').textContent = SECTIONS[m.section] ?? '';
-  $('where').textContent = m.dropIn !== null ? (m.dropIn <= 1 ? 'Drop now' : `Drop in ${m.dropIn} bars`) : m.bar && m.of ? `bar ${m.bar} of ${m.of}` : '';
-  $('progress').style.width = m.bar && m.of ? Math.min(100, (m.bar / m.of) * 100) + '%' : '0';
   const pushed = PAIRS.find((p) => p.low[0] === m.moved || p.high[0] === m.moved);
   $('moved').textContent = pushed ? `The room pushed ${pushed.name} ${pushed.low[0] === m.moved ? '−' : '+'}` : '';
   // Each button fills from the bottom as the room's votes build toward a nudge.

@@ -34,6 +34,18 @@
   .cond h2 { font-size:15px; margin:0; }
   #condStatus { color:var(--dim); font-variant-numeric:tabular-nums; }
   #steerWords { flex:1; min-width:220px; background:#0c0e10; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 10px; font:inherit; }
+  .song { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+  .song .top { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; margin-bottom:10px; }
+  #songSection { font-size:24px; font-weight:800; letter-spacing:-0.01em; }
+  #songBar { color:var(--dim); font-variant-numeric:tabular-nums; }
+  #songNext { color:var(--dim); }
+  #songDrop { margin-left:auto; font-size:18px; font-weight:800; color:var(--accent); }
+  .phrases { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  .phrase { position:relative; height:26px; background:#0c0e10; border-radius:6px; overflow:hidden; }
+  .phrase i { position:absolute; inset:0; background:#3a4150; transform-origin:left; transform:scaleX(0); }
+  .phrase.now i { background:color-mix(in srgb, var(--accent) 70%, transparent); }
+  .phrase span { position:relative; display:block; padding:4px 8px; font-size:12px; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .phrase.now span { color:var(--text); font-weight:700; }
 </style>
 </head>
 <body>
@@ -49,6 +61,21 @@
   <button id="mapping" title="Pauses normal output so you can map one axis at a time in Live">MIDI mapping mode</button>
   <button id="reset" title="Forgets the room's steps and votes; the crowd macros glide back to centre">Reset crowd</button>
 </div>
+
+<section class="song" id="song">
+  <div class="top">
+    <span id="songSection">Stopped</span>
+    <span id="songBar"></span>
+    <span id="songNext"></span>
+    <span id="songDrop"></span>
+  </div>
+  <div class="phrases">
+    <div class="phrase"><i></i><span>bars 1–8</span></div>
+    <div class="phrase"><i></i><span>bars 9–16</span></div>
+    <div class="phrase"><i></i><span>bars 17–24</span></div>
+    <div class="phrase"><i></i><span>bars 25–32</span></div>
+  </div>
+</section>
 
 <section class="cond">
   <div class="row">
@@ -143,9 +170,35 @@ function render(state) {
 }
 
 const NAMES = { intro: 'Intro', build: 'Build', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };
+// What may follow each section: keep in step with NEXT in conductor/form.js.
+const NEXT = { intro: ['build'], build: ['peak', 'break'], peak: ['groove', 'break'], groove: ['build', 'break'], break: ['drop'], drop: ['groove', 'peak'] };
+// The song strip: the section, its four 8-bar phrases, and what comes when.
+function renderSong(m) {
+  const phrases = document.querySelectorAll('.phrase');
+  if (!m.running) {
+    $('#songSection').textContent = 'Stopped';
+    for (const id of ['#songBar', '#songNext', '#songDrop']) $(id).textContent = '';
+    phrases.forEach((p) => { p.classList.remove('now'); p.querySelector('i').style.transform = 'scaleX(0)'; });
+    return;
+  }
+  const inPhrase = ((m.bar - 1) % 8) + 1;
+  const toLine = 9 - inPhrase;
+  const toSection = m.of - m.bar + 1;
+  $('#songSection').textContent = NAMES[m.section] ?? m.section;
+  $('#songBar').textContent = `bar ${m.bar} of ${m.of}`;
+  const next = (NEXT[m.section] ?? []).map((n) => NAMES[n]).join(' or ');
+  $('#songNext').textContent = `next change in ${toLine} bar${toLine === 1 ? '' : 's'} · ${next || 'next section'} in ${toSection} bar${toSection === 1 ? '' : 's'}`;
+  $('#songDrop').textContent = m.dropIn !== null ? (m.dropIn <= 1 ? 'DROP NOW' : `Drop in ${m.dropIn} bars`) : '';
+  phrases.forEach((p, i) => {
+    const fill = Math.max(0, Math.min(1, (m.bar - i * 8) / 8));
+    p.classList.toggle('now', fill > 0 && fill < 1 || (fill === 1 && m.bar === (i + 1) * 8));
+    p.querySelector('i').style.transform = `scaleX(${fill})`;
+  });
+}
 function renderConductor(c) {
   if (!c) return;
   const s = c.scene, m = c.music, clock = c.clock;
+  renderSong(m);
   const where = m.running ? `${NAMES[m.section]} bar ${m.bar}/${m.of}${m.dropIn !== null ? ` · drop in ${m.dropIn} bars` : ''}` : 'stopped';
   const clockText = clock.source === 'none' ? 'no clock yet: press Play in Live' : `${clock.source} clock${clock.playing ? `, bar ${clock.bar}` : ', stopped'}`;
   $('#condStatus').textContent = `${where} · ${clockText} · energy ${s.energy}${s.breakdown ? ' (breakdown)' : ''} · ${s.mode} · tone ${s.tone} · busy ${s.busy} · chapter ${s.chapter + 1}`;

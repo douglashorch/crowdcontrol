@@ -16,12 +16,6 @@ h1 { font-size: 26px; font-weight: 800; margin: 0 0 2px; letter-spacing: -0.02em
 #status.offline { color: #ff8a8a; }
 footer { color: var(--dim); font-size: 13px; text-align: center; margin-top: 16px; }
 
-#now { background: var(--card); border-radius: 16px; padding: 12px 14px; }
-.now-text { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-#section { font-size: 17px; font-weight: 700; }
-#where { color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
-.progress { height: 6px; border-radius: 3px; background: var(--bg); overflow: hidden; }
-#progress { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #e8a93a, #e5544a, #8a62e6); transition: width 0.5s; }
 #moved { min-height: 1.4em; margin: 8px 4px; color: var(--dim); font-size: 14px; }
 
 /* Five mood rows. Each row is one colour: the middle is the colour itself,
@@ -46,4 +40,4 @@ button.plus  { background: color-mix(in srgb, var(--hue) 72%, #fff); }
 button:active { filter: brightness(1.15); }
 button.tapped { animation: tap 0.4s ease-out; }
 @keyframes tap { from { filter: brightness(1.6); } to { filter: brightness(1); } }
-@media (prefers-reduced-motion: reduce) { #progress, .fill { transition: none; } button.tapped { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } button.tapped { animation: none; } }
