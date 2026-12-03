@@ -1,12 +1,18 @@
-// The API as Vercel runs it: votes in Upstash Redis (from the Vercel
-// Marketplace, which sets KV_REST_API_URL / KV_REST_API_TOKEN), and the
-// bridge must send CROWD_KEY.
+// The API as Vercel runs it. Votes live in Upstash Redis (from the Vercel
+// Marketplace, which sets KV_REST_API_URL / KV_REST_API_TOKEN), so every
+// instance sees the same votes. Until a Redis store is connected, votes live
+// in the memory of whichever instance answers: fine for one phone testing,
+// not for a room (state() then reports store: "memory").
 import { Redis } from '@upstash/redis';
-import { makeApi, RedisStore } from './api.js';
+import { makeApi, RedisStore, MemoryStore } from './api.js';
 
-const redis = new Redis({
-  url: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL,
-  token: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN,
-});
+const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
+const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
 
-export const api = makeApi(new RedisStore(redis), { key: process.env.CROWD_KEY ?? '', requireKey: true });
+const store = url && token ? new RedisStore(new Redis({ url, token })) : new MemoryStore();
+if (!(url && token)) {
+  const state = store.state.bind(store);
+  store.state = async (now) => ({ ...(await state(now)), store: 'memory' });
+}
+
+export const api = makeApi(store, { key: process.env.CROWD_KEY ?? '', requireKey: true });

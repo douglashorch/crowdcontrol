@@ -8,3 +8,7 @@ bridge-settings.json
 # that contains this project.
 /FM-CrowdControl_V1_1 Project/*
 !/FM-CrowdControl_V1_1 Project/*.als
+
+# the bridge's key for the Vercel relay
+.crowd-key
+.vercel
