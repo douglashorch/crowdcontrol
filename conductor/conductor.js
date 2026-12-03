@@ -1,11 +1,14 @@
-// The conductor: on every bar line it sends what the music should change to.
-// It plans one 8-bar phrase at a time from the song form (form.js), takes
-// steering words ("darker", "drop") and plans from a director (Claude, via
-// POST /plan). Moves go out on the last clock pulse before the downbeat, so
-// they land on beat 1. Feed it clock positions with onTick(); it calls
-// send(move) for each change. No MIDI or timers in here.
-import { PHRASE, SECTION, home, render, diff, nextPhrase, steer as steerScene } from './form.js';
+// The conductor: follows the clock and, on every bar line, asks the performer
+// (performer.js) what the set should be doing in the bar to come, then sends
+// only what changed. Moves go out a few clock pulses before the downbeat,
+// because AbletonOSC applies them on its own 100 ms tick. It also turns the
+// room's votes into small steps (every 8 bars), takes steering words
+// ("darker", "drop", "no drums") and a director's plan. No MIDI, OSC or
+// timers in here: it calls send({ type: 'live', key, value }).
+import { Performer, DEFAULT_HOME } from './performer.js';
 import { BUTTONS, OPPOSITE } from '../shared/buttons.js';
+
+export const PHRASE = 8;
 
 // Small seeded random generator, so a run can be repeated in tests.
 export function seeded(seed = Date.now()) {
@@ -19,40 +22,41 @@ export function seeded(seed = Date.now()) {
   };
 }
 
-const ROLL_FILLS = [40, 70, 100, 127]; // snare lane 1 Fills over the last 4 bars of a break
-const SNARE_FILLS_HOME = 121; // his saved value in V1_3/V1_5
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export class Conductor {
-  constructor({ send, log = () => {}, rng = seeded(), ticksPerBar = 96 } = {}) {
+  constructor({ send, log = () => {}, rng = seeded(), ticksPerBar = 96, leadTicks = 4, home = DEFAULT_HOME } = {}) {
     this.send = send;
     this.log = log;
     this.rng = rng;
     this.ticksPerBar = ticksPerBar;
+    this.leadTicks = leadTicks; // pulses before the downbeat that a bar's moves go out
+    this.home = home;
     this.running = false;
     // The artist's Crowd amount, 0..1: how much the room's votes move the song.
     // At 1, a room all pressing one button moves the song one step every
-    // phrase (8 bars); at 0.25, one step every 4 phrases; at 0, never.
+    // 8 bars; at 0.25, one step every 32 bars; at 0, never.
     this.amount = 0.25;
     this.reset();
   }
 
   reset() {
-    this.scene = home();
-    this.section = 'intro';
-    this.phrase = 0; // phrases planned since start
-    this.sent = {}; // last value sent per control
-    this.queue = new Map(); // bar -> [moves]
-    this.planned = null; // { bar, section, pos } of the current phrase
-    this.dirty = false; // steering waiting for the next bar
-    this.override = null; // director's scene changes for the next phrase
+    this.performer = new Performer({ rng: this.rng, home: this.home });
+    this.sent = {}; // last value sent per key
+    this.started = false;
+    this.now = null; // the performer's answer for the bar playing
     this.history = [];
     this.bar = 1; // the bar about to start (or playing, between bar lines)
-    this.dropAt = null; // bar the next drop lands on, while a break runs
-    this.votes = {}; // button -> votes in the phrase now playing
+    this.votes = {}; // button -> votes since the last 8-bar line
     this.pressure = {}; // button -> 0..1+; a step happens when it reaches 1
     this.crowdSteps = { colour: 0, energy: 0, complexity: 0, space: 0, texture: 0 }; // the room's steps so far, per crowd macro
     this.lastCrowd = null; // { button, bar } of the room's last step
+  }
+
+  // The artist's settings as read from Live, so the set comes back to them.
+  setHome(home) {
+    this.home = home;
+    this.performer.home = home;
   }
 
   start() {
@@ -66,94 +70,63 @@ export class Conductor {
     this.log('conductor off (everything stays as it is)');
   }
 
-  // A clock pulse. Acts on the last pulse of each bar, for the bar to come.
-  // If it is switched on mid-bar, the first plan goes out right away.
+  // A clock pulse. Plans each bar a few pulses before it starts. If switched
+  // on mid-bar, the first bar's state goes out right away.
   onTick(pos) {
     if (!this.running) return;
-    if (!this.planned) {
-      this.beginPhrase(pos.bar, { now: true });
+    if (!this.started) {
+      this.started = true;
+      this.barLine(pos.bar);
       return;
     }
-    if (pos.inBar !== this.ticksPerBar - 1) return;
+    if (pos.inBar !== this.ticksPerBar - this.leadTicks) return;
     this.barLine(pos.bar + 1);
   }
 
   barLine(bar) {
     this.bar = bar;
-    if (this.dropAt !== null && bar >= this.dropAt) this.dropAt = null;
-    if ((bar - 1) % PHRASE === 0) this.beginPhrase(bar);
-    else if (this.dirty) this.apply(bar, 'steer');
-    this.dirty = false;
-    for (const m of this.queue.get(bar) ?? []) this.emit(m);
-    this.queue.delete(bar);
-  }
-
-  beginPhrase(bar) {
-    this.bar = bar;
-    const { scene, section, roll } = nextPhrase(this.scene, this.phrase, this.section, this.rng);
-    this.scene = this.override ? { ...scene, ...this.override } : scene;
-    this.override = null;
-    this.section = section;
-    const pos = this.phrase % SECTION;
-    const crowd = this.crowdTurn(bar);
-    this.planned = { bar, section, pos };
-    if (section === 'break' && this.dropAt === null) this.dropAt = bar + (SECTION - pos) * PHRASE;
-    this.phrase += 1;
-    this.apply(bar, `${section} ${pos + 1}/${SECTION}${crowd ? ` + the room: ${crowd}` : ''}`);
-    if (roll) {
-      // bars 5-8 of this phrase: snare lane 1 in, Fills climbing; back home at the drop
-      const start = bar + PHRASE - ROLL_FILLS.length;
-      ROLL_FILLS.forEach((v, k) => {
-        const moves = [{ type: 'fills', part: 'snare', lane: 1, fills: v }];
-        if (k === 0) moves.unshift({ type: 'drum', key: 'snare.1', part: 'snare', lane: 1, mute: false });
-        this.queue.set(start + k, moves);
-      });
-      this.queue.set(bar + PHRASE, [{ type: 'fills', part: 'snare', lane: 1, fills: SNARE_FILLS_HOME }]);
+    const crowd = (bar - 1) % PHRASE === 0 ? this.crowdTurn(bar) : null;
+    const r = this.performer.bar();
+    this.now = r;
+    let changes = 0;
+    for (const [key, value] of Object.entries(r.target)) {
+      if (this.sent[key] === value) continue;
+      this.sent[key] = value;
+      this.send({ type: 'live', key, value });
+      changes += 1;
+    }
+    const why = [r.note, crowd && `the room: ${crowd}`].filter(Boolean).join('; ');
+    if (why || changes) {
+      this.log(`bar ${bar} · ${r.section} ${r.k + 1}/${r.len} · complexity ${r.complexity} · ${why || 'steady'} · ${changes} changes`);
+      this.history.push({ bar, section: r.section, k: r.k, why, changes });
+      if (this.history.length > 50) this.history.shift();
     }
   }
 
-  apply(bar, why) {
-    const moves = diff(render(this.scene), this.sent);
-    for (const m of moves) this.emit(m);
-    const s = this.scene;
-    const what = moves.length ? moves.map(describe).join(', ') : 'no change';
-    this.log(`bar ${bar} · ${why} · energy ${s.energy}${s.breakdown ? ' (breakdown)' : ''} · ${s.mode} · tone ${s.tone} · busy ${s.busy} · chapter ${s.chapter + 1} · ${what}`);
-    this.history.push({ bar, why, scene: { ...s }, moves: moves.length });
-    if (this.history.length > 50) this.history.shift();
-  }
-
-  emit(m) {
-    this.send(m);
-    if (m.type === 'drum') this.sent[m.key] = !m.mute;
-    else if (m.type === 'synth') this.sent[m.key] = m.value;
-  }
-
-  // "darker", "fuller", "techno", "drop", ... Heard at the next bar line;
-  // a drop lands at the start of the phrase after next, with a roll before it.
+  // "darker", "busier", "no drums", "drop", ... heard from the next bar.
   steer(words) {
-    const { scene, flags } = steerScene(this.scene, words);
-    this.scene = scene;
-    if (flags.drop || flags.break) {
-      // run the next phrase as the last one of a break (with the roll), then drop
-      this.section = 'break';
-      const want = flags.drop ? SECTION - 1 : SECTION - 2;
-      while (this.phrase % SECTION !== want) this.phrase += 1;
-      const next = this.planned ? this.planned.bar + PHRASE : this.bar;
-      this.dropAt = next + (SECTION - want) * PHRASE;
-    }
-    this.dirty = true;
-    this.log(`steer "${words}" -> ${flags.understood ? JSON.stringify(scene) : 'not understood'}${flags.drop ? ' + drop' : ''}${flags.break ? ' + break' : ''}`);
-    return { understood: !!flags.understood, scene };
+    const ok = this.performer.steer(words);
+    this.log(`steer "${words}" -> ${ok ? JSON.stringify(this.lean()) : 'not understood'}`);
+    return { understood: ok, lean: this.lean() };
   }
 
-  // A director's plan for the next phrase: scene fields to set ({ energy, mode, ... }).
-  plan(fields) {
-    const allowed = ['energy', 'breakdown', 'mode', 'tone', 'busy', 'chapter', 'bias'];
-    this.override = Object.fromEntries(Object.entries(fields).filter(([k]) => allowed.includes(k)));
-    this.log(`plan for next phrase: ${JSON.stringify(this.override)}`);
+  lean() {
+    const s = this.performer.s;
+    return { tone: s.tone, energy: s.energyBias, complexity: s.complexityBias };
   }
 
-  // Votes from the phones since the last call: { darker: 3, harder: 1, ... }.
+  // A director's plan: { tone, energy, complexity } leans (-2..2) and/or
+  // { section } to start at the next 8-bar line.
+  plan(fields = {}) {
+    const s = this.performer.s;
+    if (Number.isFinite(fields.tone)) s.tone = clamp(fields.tone, -2, 2);
+    if (Number.isFinite(fields.energy)) s.energyBias = clamp(fields.energy, -2, 2);
+    if (Number.isFinite(fields.complexity)) s.complexityBias = clamp(fields.complexity, -2, 2);
+    if (typeof fields.section === 'string') this.performer.forceSoon(fields.section);
+    this.log(`plan: ${JSON.stringify(fields)}`);
+  }
+
+  // Votes from the phones since the last call: { darker: 3, busier: 1, ... }.
   addVotes(counts = {}) {
     for (const b of BUTTONS) {
       const n = Number(counts[b.id]);
@@ -161,11 +134,10 @@ export class Conductor {
     }
   }
 
-  // At each phrase line: the phrase's votes add pressure (share of the votes
-  // x amount); a vote also takes pressure off the opposite button; buttons
-  // nobody pressed lose half their pressure. The button whose pressure
-  // reaches 1 moves the song one step, from where it is now. One step per
-  // phrase at most. Returns the button, or null.
+  // At each 8-bar line: the votes add pressure (share of the votes x amount);
+  // a vote also takes pressure off the opposite button; buttons nobody
+  // pressed lose half their pressure. The button whose pressure reaches 1
+  // moves the song one step. One step per 8 bars at most. Returns the button.
   crowdTurn(bar) {
     const total = Object.values(this.votes).reduce((a, b) => a + b, 0);
     for (const b of BUTTONS) {
@@ -180,7 +152,10 @@ export class Conductor {
     const top = BUTTONS.filter((b) => this.pressure[b.id] >= 1).sort((a, b) => this.pressure[b.id] - this.pressure[a.id])[0];
     if (!top) return null;
     this.pressure[top.id] -= 1;
-    this.scene = stepScene(this.scene, top.step);
+    const s = this.performer.s;
+    if (top.step.tone) s.tone = clamp(s.tone + top.step.tone, -2, 2);
+    if (top.step.energy) s.energyBias = clamp(s.energyBias + top.step.energy, -2, 2);
+    if (top.step.busy) s.complexityBias = clamp(s.complexityBias + top.step.busy, -2, 2);
     this.crowdSteps[top.axis] = clamp(this.crowdSteps[top.axis] + top.dir, -3, 3);
     this.lastCrowd = { button: top.id, bar };
     return top.id;
@@ -191,16 +166,18 @@ export class Conductor {
     return Object.fromEntries(Object.entries(this.crowdSteps).map(([axis, n]) => [axis, 0.5 + n * 0.1]));
   }
 
-  // What the phones show: where the song is, and when the drop comes.
+  // Where the song is, for the artist panel; button pressure and the room's
+  // last move, for the phones.
   music() {
-    if (!this.running || !this.planned) return { running: false };
+    if (!this.running || !this.now) return { running: false };
+    const r = this.now;
     return {
       running: true,
-      section: this.section,
-      bar: Math.max(1, this.planned.pos * PHRASE + (this.bar - this.planned.bar) + 1),
-      of: SECTION * PHRASE,
-      dropIn: this.dropAt === null ? null : Math.max(0, this.dropAt - this.bar),
-      // how close each button is to moving the song (0..1), and the room's last move
+      section: r.section,
+      bar: r.k + 1,
+      of: r.len,
+      dropIn: this.performer.dropIn(),
+      complexity: r.complexity,
       pressure: Object.fromEntries(BUTTONS.map((b) => [b.id, Math.round(Math.min(1, this.pressure[b.id] ?? 0) * 100) / 100])),
       moved: this.lastCrowd && this.bar - this.lastCrowd.bar < PHRASE * 2 ? this.lastCrowd.button : null,
     };
@@ -209,9 +186,8 @@ export class Conductor {
   state() {
     return {
       running: this.running,
-      section: this.section,
-      phrase: this.planned,
-      scene: this.scene,
+      section: this.now?.section ?? null,
+      lean: this.lean(),
       amount: this.amount,
       votes: this.votes,
       pressure: this.pressure,
@@ -220,23 +196,4 @@ export class Conductor {
       history: this.history.slice(-8),
     };
   }
-}
-
-// One step of a crowd button: tone -2..2, energy 0..5 (kept as bias too, so the
-// form keeps the room's lean), busy 0..3. At an edge the step changes nothing.
-function stepScene(scene, step) {
-  const s = { ...scene };
-  if (step.tone) s.tone = clamp(s.tone + step.tone, -2, 2);
-  if (step.energy) {
-    s.bias = clamp((s.bias ?? 0) + step.energy, -2, 2);
-    s.energy = clamp(s.energy + step.energy, 0, 5);
-  }
-  if (step.busy) s.busy = clamp(s.busy + step.busy, 0, 3);
-  return s;
-}
-
-function describe(m) {
-  if (m.type === 'drum') return `${m.part} ${m.lane} ${m.mute ? 'out' : 'in'}`;
-  if (m.type === 'fills') return `${m.part} ${m.lane} fills ${m.fills}`;
-  return `${m.part} ${m.control} ${m.value === true ? 'on' : m.value === false ? 'off' : m.value}`;
 }

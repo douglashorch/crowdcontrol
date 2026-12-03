@@ -70,10 +70,10 @@
     <span id="songDrop"></span>
   </div>
   <div class="phrases">
-    <div class="phrase"><i></i><span>bars 1–8</span></div>
-    <div class="phrase"><i></i><span>bars 9–16</span></div>
-    <div class="phrase"><i></i><span>bars 17–24</span></div>
-    <div class="phrase"><i></i><span>bars 25–32</span></div>
+    <div class="phrase"><i></i><span></span></div>
+    <div class="phrase"><i></i><span></span></div>
+    <div class="phrase"><i></i><span></span></div>
+    <div class="phrase"><i></i><span></span></div>
   </div>
 </section>
 
@@ -85,8 +85,10 @@
   <div class="row">
     <button id="condStart">Start</button>
     <button id="condStop">Stop</button>
-    <input id="steerWords" placeholder="darker · fuller · simpler · more complex · techno · melodic · new chapter · home" autocomplete="off">
-    <button id="condDrop" title="A breakdown with a snare roll, then the drop (about 16 bars)">Drop</button>
+    <input id="steerWords" placeholder="darker · lighter · fuller · calmer · more complex · simpler · no drums · breakdown · drop · home" autocomplete="off">
+    <button id="condDrop" title="Breakdown with a snare roll at the next 8-bar line, then the drop">Drop</button>
+    <button id="condStrip" title="At the next 8-bar line: no drums at all, only synths and bass">No drums</button>
+    <button id="condRestore" title="Stops the performer and puts back your own drum patterns and melodies (read from Live when it started)">Put my settings back</button>
   </div>
   <div class="row">
     <label title="How much the room's votes move the song. 100%: a room all pressing one button moves it one step every 8 bars. 25%: one step every 32 bars. 0: votes do nothing.">Crowd amount <input id="amount" type="range" min="0" max="1" step="0.05"><output id="amountOut"></output></label>
@@ -135,6 +137,8 @@ function build(state) {
   $('#condStart').addEventListener('click', () => post('/conductor', { run: true }));
   $('#condStop').addEventListener('click', () => post('/conductor', { run: false }));
   $('#condDrop').addEventListener('click', () => post('/steer', { words: 'drop' }));
+  $('#condStrip').addEventListener('click', () => post('/steer', { words: 'no drums' }));
+  $('#condRestore').addEventListener('click', () => post('/restore'));
   $('#amount').addEventListener('input', (e) => { $('#amountOut').textContent = pct(+e.target.value); post('/conductor', { amount: +e.target.value }); });
   $('#steerWords').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !e.target.value.trim()) return;
@@ -169,39 +173,38 @@ function render(state) {
   }
 }
 
-const NAMES = { intro: 'Intro', build: 'Build', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };
-// What may follow each section: keep in step with NEXT in conductor/form.js.
-const NEXT = { intro: ['build'], build: ['peak', 'break'], peak: ['groove', 'break'], groove: ['build', 'break'], break: ['drop'], drop: ['groove', 'peak'] };
-// The song strip: the section, its four 8-bar phrases, and what comes when.
+const NAMES = { intro: 'Intro', build: 'Build', groove: 'Groove', peak: 'Peak', break: 'Breakdown', strip: 'No drums', drop: 'Drop' };
+// What may follow each section: keep in step with NEXT in conductor/performer.js.
+const NEXT = { intro: ['build'], build: ['groove', 'peak'], groove: ['no drums', 'breakdown', 'build'], peak: ['no drums', 'groove', 'breakdown'], break: ['drop'], strip: ['build'], drop: ['groove', 'peak'] };
+// The song strip: the section, its four quarters, and what comes when.
 function renderSong(m) {
   const phrases = document.querySelectorAll('.phrase');
   if (!m.running) {
     $('#songSection').textContent = 'Stopped';
     for (const id of ['#songBar', '#songNext', '#songDrop']) $(id).textContent = '';
-    phrases.forEach((p) => { p.classList.remove('now'); p.querySelector('i').style.transform = 'scaleX(0)'; });
+    phrases.forEach((p) => { p.classList.remove('now'); p.querySelector('i').style.transform = 'scaleX(0)'; p.querySelector('span').textContent = ''; });
     return;
   }
-  const inPhrase = ((m.bar - 1) % 8) + 1;
-  const toLine = 9 - inPhrase;
+  const q = m.of / 4;
   const toSection = m.of - m.bar + 1;
   $('#songSection').textContent = NAMES[m.section] ?? m.section;
-  $('#songBar').textContent = `bar ${m.bar} of ${m.of}`;
-  const next = (NEXT[m.section] ?? []).map((n) => NAMES[n]).join(' or ');
-  $('#songNext').textContent = `next change in ${toLine} bar${toLine === 1 ? '' : 's'} · ${next || 'next section'} in ${toSection} bar${toSection === 1 ? '' : 's'}`;
-  $('#songDrop').textContent = m.dropIn !== null ? (m.dropIn <= 1 ? 'DROP NOW' : `Drop in ${m.dropIn} bars`) : '';
+  $('#songBar').textContent = `bar ${m.bar} of ${m.of} · complexity ${m.complexity}`;
+  $('#songNext').textContent = `then ${(NEXT[m.section] ?? []).join(' or ')} in ${toSection} bar${toSection === 1 ? '' : 's'}`;
+  $('#songDrop').textContent = m.dropIn !== null && m.dropIn !== undefined ? (m.dropIn <= 1 ? 'DROP NOW' : `Drop in ${m.dropIn} bars`) : '';
   phrases.forEach((p, i) => {
-    const fill = Math.max(0, Math.min(1, (m.bar - i * 8) / 8));
-    p.classList.toggle('now', fill > 0 && fill < 1 || (fill === 1 && m.bar === (i + 1) * 8));
+    const fill = Math.max(0, Math.min(1, (m.bar - i * q) / q));
+    p.classList.toggle('now', m.bar > i * q && m.bar <= (i + 1) * q);
     p.querySelector('i').style.transform = `scaleX(${fill})`;
+    p.querySelector('span').textContent = `bars ${i * q + 1}–${(i + 1) * q}`;
   });
 }
 function renderConductor(c) {
   if (!c) return;
-  const s = c.scene, m = c.music, clock = c.clock;
+  const m = c.music, clock = c.clock, l = c.lean;
   renderSong(m);
-  const where = m.running ? `${NAMES[m.section]} bar ${m.bar}/${m.of}${m.dropIn !== null ? ` · drop in ${m.dropIn} bars` : ''}` : 'stopped';
   const clockText = clock.source === 'none' ? 'no clock yet: press Play in Live' : `${clock.source} clock${clock.playing ? `, bar ${clock.bar}` : ', stopped'}`;
-  $('#condStatus').textContent = `${where} · ${clockText} · energy ${s.energy}${s.breakdown ? ' (breakdown)' : ''} · ${s.mode} · tone ${s.tone} · busy ${s.busy} · chapter ${s.chapter + 1}`;
+  const sign = (v) => (v > 0 ? '+' : '') + v;
+  $('#condStatus').textContent = `${c.running ? 'playing' : 'stopped'} · ${clockText} · tone ${sign(l.tone)} · energy ${sign(l.energy)} · complexity ${sign(l.complexity)}`;
   $('#condStart').classList.toggle('on', c.running);
   if (!dragging) { $('#amount').value = c.amount; $('#amountOut').textContent = pct(c.amount); }
   const votes = Object.entries(c.votes).map(([k, v]) => `${k} ${v}`).join(', ') || 'none yet';

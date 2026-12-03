@@ -12,3 +12,4 @@ bridge-settings.json
 # the bridge's key for the Vercel relay
 .crowd-key
 .vercel
+bridge-home.json

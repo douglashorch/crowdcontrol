@@ -28,9 +28,11 @@ import { BarClock } from '../conductor/clock.js';
 import { SoftClock } from '../conductor/softclock.js';
 import { Conductor } from '../conductor/conductor.js';
 import { Shaper, defaultSettings } from './shaper.js';
+import { liveOut } from './live-out.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SETTINGS_FILE = path.join(HERE, '..', 'bridge-settings.json');
+const HOME_FILE = path.join(HERE, '..', 'bridge-home.json'); // his own settings, read from Live before the performer plays
 const PORT_NAME = 'Crowd Control';
 const CLOCK_PORT_NAME = 'Crowd Control Clock';
 const TICK_MS = 50;
@@ -101,13 +103,12 @@ async function main() {
   const status = { connected: false, voting: 0, votes: {} }; // votes: totals since the bridge started
   const save = () => writeFile(SETTINGS_FILE, JSON.stringify({ glide: settings.glide, crowdAmount: conductor.amount, axes: settings.axes }, null, 2)).catch(() => {});
 
-  // --- conductor ---
+  // --- conductor: plays the set; its moves reach Live over OSC ---
+  const live = liveOut({ homeFile: HOME_FILE });
   const conductor = new Conductor({
     log: (line) => console.log(`[conductor] ${line}`),
     send: (m) => {
-      if (m.type === 'drum') actions.drum({ part: m.part, lane: m.lane, mute: m.mute });
-      else if (m.type === 'fills') actions.drum({ part: m.part, lane: m.lane, fills: m.fills });
-      else if (m.type === 'synth') actions.synth({ part: m.part, control: m.control, value: m.value });
+      if (m.type === 'live') live.move(m.key, m.value);
     },
   });
   if (typeof settings.crowdAmount === 'number') conductor.amount = settings.crowdAmount;
@@ -238,9 +239,29 @@ async function main() {
         conductor.stop();
         softClock.stop();
       } else if (run) {
-        conductor.start();
-        if (soft && !liveClockSeen) softClock.start(Number(bpm) || 129);
+        // Read his settings first (once; kept in bridge-home.json), so the
+        // set grows out of his own patterns and melodies.
+        return live
+          .snapshot()
+          .then((home) => conductor.setHome(home))
+          .catch((err) => console.log(`[live] could not read your settings (${err.message}); playing from the built-in copy`))
+          .then(() => {
+            conductor.start();
+            if (soft && !liveClockSeen) softClock.start(Number(bpm) || 129);
+          });
       }
+    },
+    // Put his own settings back (the ones read before the performer started).
+    restore() {
+      conductor.stop();
+      return live.restore().catch((err) => console.log(`[live] restore failed: ${err.message}`));
+    },
+    // Read his settings again (after he changes his own patterns by hand).
+    rehome() {
+      return live
+        .snapshot({ fresh: true })
+        .then((home) => conductor.setHome(home))
+        .catch((err) => console.log(`[live] could not read your settings: ${err.message}`));
     },
     steer({ words }) {
       if (typeof words === 'string' && words.trim()) conductor.steer(words);
@@ -258,7 +279,7 @@ async function main() {
       } else if (req.method === 'GET' && req.url === '/state') {
         res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(state()));
       } else if (req.method === 'POST' && actions[req.url.slice(1)]) {
-        actions[req.url.slice(1)](await readBody(req));
+        await actions[req.url.slice(1)](await readBody(req));
         res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(state()));
       } else if (req.method === 'GET' && req.url === '/') {
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(await readFile(path.join(HERE, 'panel', 'index.html')));
