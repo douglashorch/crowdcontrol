@@ -1,0 +1,48 @@
+# Crowd Control
+
+An audience steers a live Ableton set from their phones. Phones → relay
+(`relay/`, `web/`) → bridge on the Mac (`bridge/`) → MIDI CC on channel 15,
+CC 20–24 → rack macros in Live. Five axes: Colour, Energy, Complexity,
+Space, Texture (`shared/axes.js`).
+
+This repo is cloned into `~/Music/Ableton/FlowMaster/CrowdControl`, the
+folder that holds the Ableton project, so the sets in
+`FM-CrowdControl_V1_1 Project/` open with their samples. Samples, backups
+and project info are gitignored.
+
+## The set
+
+- Read `docs/flowmaster-mapping.md` (what the crowd axes drive, and why)
+  and `docs/drum-engine.md` (how Chronology feeds the drums) before
+  changing a set.
+- In scope: CHRONOLOGY, KICK, SNARE, CYMBALS, PERCUSSION (via the DRUMS
+  group), BASS SYNTH, LEAD SYNTH (the "melodic" part), CINE SYNTH, and
+  returns A–E. Everything to the right of CINE SYNTH (audio stem groups,
+  cue triggers, Syndicate, DRUW, Scaler, recording) is out of scope for now.
+- Each MIDI track has a Polymath instance (Seeds). Seeds devices store their
+  state as hex-encoded JSON in the set's `<Blob>` elements.
+- The set has 249 hardware MIDI mappings on channels 1, 3, 4, 9, 12 and 16.
+  Never map anything new to those channels; Crowd Control uses channel 15.
+
+## Working on a set
+
+- Live must not have the file open while it is edited on disk. Write
+  changes as a new version (`FM-CrowdControl_V1_3.als`, ...), never over
+  the file the user has open.
+- Edit `.als` files as text with minimal insertions (see `tools/als_map.py`)
+  so everything else stays byte for byte identical, and check the result
+  with `tools/als_inspect.py` and `tools/seeds_inspect.py`.
+- Crowd mappings come from `sets/flowmaster-mapping.json` via
+  `tools/als_map.py`; change the JSON and rebuild rather than hand-editing.
+- The user is the only one who can hear the result. Make one audible change
+  per version and say what to listen for.
+
+## Sync
+
+`scripts/install-autosync.sh` installs a launchd job that runs
+`scripts/sync.sh` on every save (commit sets, pull, push). Work happens on
+branch `claude/crowd-control-v1` (draft PR #1).
+
+## Checks
+
+`npm test` (Node 20+). `npm run bridge:dry` prints CCs without MIDI.
