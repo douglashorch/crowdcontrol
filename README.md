@@ -25,6 +25,23 @@ for what each axis should control on each instrument, and
 [docs/flowmaster-mapping.md](docs/flowmaster-mapping.md) for the mapping
 proposed for the FlowMaster set.
 
+## Setting up on your Mac
+
+The repo is meant to live in the Ableton folder that holds the project, so
+the sets in it open with their samples. One time, in Terminal:
+
+```sh
+cd ~/Music/Ableton/FlowMaster/CrowdControl
+cp "FM-CrowdControl_V1_1 Project/FM-CrowdControl_V1_1.als" ~/Desktop/FM-CrowdControl_V1_1-backup.als
+git init
+git remote add origin https://github.com/douglashorch/crowdcontrol.git
+git fetch origin
+git checkout -f -t origin/claude/crowd-control-v1
+```
+
+After that, `npm run sync` (or `sh scripts/sync.sh`) commits any sets you
+saved in Live, pulls changes from GitHub and pushes yours.
+
 ## Try it on one laptop (macOS)
 
 Needs Node 20 or newer.
@@ -99,6 +116,9 @@ fine for a room; it is not abuse-proof for a public stream.
 - `relay/`: web server, WebSocket relay and vote counting
 - `web/`: the audience page
 - `bridge/`: MIDI output, shaping and the artist panel
+- `FM-CrowdControl_V1_1 Project/`: the Live sets (samples are not in git)
+- `sets/flowmaster-mapping.json` and `tools/als_map.py`: which macros each axis drives, and the script that writes it into a set
+- `scripts/sync.sh`: two-way sync with GitHub
 - `tools/als_inspect.py`: prints the tracks, racks, macros and MIDI mappings in a `.als`
 - `test/`: `npm test`
 

@@ -2,3 +2,9 @@ node_modules/
 bridge-settings.json
 .DS_Store
 *.log
+
+# Ableton project folder: track only the sets, not samples, backups or
+# project info. The repo is meant to be cloned into the CrowdControl folder
+# that contains this project.
+/FM-CrowdControl_V1_1 Project/*
+!/FM-CrowdControl_V1_1 Project/*.als

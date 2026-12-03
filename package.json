@@ -9,7 +9,8 @@
     "relay": "node relay/server.js",
     "bridge": "node bridge/bridge.js",
     "bridge:dry": "node bridge/bridge.js --dry-run",
-    "test": "node --test"
+    "test": "node --test",
+    "sync": "sh scripts/sync.sh"
   },
   "dependencies": {
     "ws": "^8.18.0"
