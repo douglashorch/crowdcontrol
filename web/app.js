@@ -1,11 +1,11 @@
 // The audience page: five mood pairs, each with a minus and a plus button, and where the song is. Talks to the
 // relay's API (relay/api.js) with plain requests, so it runs on Vercel.
 const PAIRS = [
-  { axis: 'colour', low: ['darker', 'Darker'], high: ['lighter', 'Lighter'] },
-  { axis: 'energy', low: ['calmer', 'Calmer'], high: ['intense', 'More intense'] },
-  { axis: 'complexity', low: ['simpler', 'Simpler'], high: ['busier', 'Busier'] },
-  { axis: 'space', low: ['intimate', 'Intimate'], high: ['vast', 'Vast'] },
-  { axis: 'texture', low: ['smoother', 'Smoother'], high: ['grittier', 'Grittier'] },
+  { axis: 'colour', name: 'Color', low: ['darker', 'Darker'], high: ['lighter', 'Lighter'] },
+  { axis: 'energy', name: 'Intensity', low: ['calmer', 'Calmer'], high: ['intense', 'More intense'] },
+  { axis: 'complexity', name: 'Complexity', low: ['simpler', 'Simpler'], high: ['busier', 'Busier'] },
+  { axis: 'space', name: 'Space', low: ['intimate', 'Intimate'], high: ['vast', 'Vast'] },
+  { axis: 'texture', name: 'Texture', low: ['smoother', 'Smoother'], high: ['grittier', 'Grittier'] },
 ]; // keep in step with shared/buttons.js
 const BUTTONS = PAIRS.flatMap((p) => [p.low, p.high]).map(([id, label]) => ({ id, label }));
 const SECTIONS = { intro: 'Intro', build: 'Building', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };
@@ -15,12 +15,12 @@ const $ = (id) => document.getElementById(id);
 const voter = localStorage.getItem('voter') ?? Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 localStorage.setItem('voter', voter);
 
-// One row per mood pair: minus sits by the low word, plus by the high word.
+// One row per mood: minus on the left, the mood's name, plus on the right.
 $('buttons').innerHTML = PAIRS.map((p) => `
   <section class="pair" data-axis="${p.axis}">
-    <button data-id="${p.low[0]}" aria-label="${p.low[1]}">−<span class="pressure"></span></button>
-    <div class="words"><span>${p.low[1]}</span><span>${p.high[1]}</span></div>
-    <button data-id="${p.high[0]}" aria-label="${p.high[1]}">+<span class="pressure"></span></button>
+    <button class="minus" data-id="${p.low[0]}" aria-label="${p.name} minus (${p.low[1]})"><span class="fill"></span><span class="sign">−</span></button>
+    <div class="name">${p.name}</div>
+    <button class="plus" data-id="${p.high[0]}" aria-label="${p.name} plus (${p.high[1]})"><span class="fill"></span><span class="sign">+</span></button>
   </section>`).join('');
 
 $('buttons').addEventListener('click', (e) => {
@@ -45,9 +45,10 @@ function render({ music: m, voting }) {
   $('section').textContent = SECTIONS[m.section] ?? '';
   $('where').textContent = m.dropIn !== null ? (m.dropIn <= 1 ? 'Drop now' : `Drop in ${m.dropIn} bars`) : m.bar && m.of ? `bar ${m.bar} of ${m.of}` : '';
   $('progress').style.width = m.bar && m.of ? Math.min(100, (m.bar / m.of) * 100) + '%' : '0';
-  $('moved').textContent = m.moved ? `The room made it ${m.moved}.` : '';
-  // The line under each button fills as the room's votes build toward a nudge.
-  for (const b of BUTTONS) $('buttons').querySelector(`[data-id="${b.id}"] .pressure`).style.transform = `scaleX(${m.pressure?.[b.id] ?? 0})`;
+  const pushed = PAIRS.find((p) => p.low[0] === m.moved || p.high[0] === m.moved);
+  $('moved').textContent = pushed ? `The room pushed ${pushed.name} ${pushed.low[0] === m.moved ? '−' : '+'}` : '';
+  // Each button fills from the bottom as the room's votes build toward a nudge.
+  for (const b of BUTTONS) $('buttons').querySelector(`[data-id="${b.id}"] .fill`).style.transform = `scaleY(${m.pressure?.[b.id] ?? 0})`;
 }
 
 let failures = 0;
