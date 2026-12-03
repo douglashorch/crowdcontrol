@@ -4,10 +4,11 @@ copy of a Live set.
 
     python3 tools/poly_notes.py input.als sets/v1_4-notes.json output.als
 
-Spec: { "TRACK NAME": { "notes":  { "I": { "step": row, ... }, ... },
+Spec: { "TRACK NAME": { "notes":  { "I": { "step": row or [rows], ... }, ... },
                         "params": { "I - Out": 0, ... } } }
 A step is 0-31 (one clock pulse each), a row is 0-11, 0 = the bottom row,
-the lowest note of Polymath's scale. Only sequencers that are empty in the
+the lowest note of Polymath's scale. A list of rows is a chord (the
+sequencer must be in Poly mode). Only sequencers that are empty in the
 input can be written, so nothing the user drew is replaced. The set is edited
 as text: only the named Note Seq arrays (inside the device's saved state) and
 the named parameter values change.
@@ -48,8 +49,10 @@ def param(dev, name):
 
 def note_seq(cells):
     """Polymath's Note Seq array: [3, 32, 12, 0, count, step*1000+row..., 2 x 32]."""
+    pairs = sorted({(int(s), int(r)) for s, rows in cells.items()
+                    for r in (rows if isinstance(rows, list) else [rows])})
     flat = []
-    for step, row in sorted((int(s), int(r)) for s, r in cells.items()):
+    for step, row in pairs:
         if not (0 <= step < STEPS and 0 <= row < ROWS):
             raise SystemExit(f'step {step} row {row} is outside {STEPS} x {ROWS}')
         flat.append(step * 1000 + row)
@@ -96,7 +99,7 @@ def main():
             if old[4] != 0:
                 raise SystemExit(f'{track} sequencer {seq} already has {old[4]} notes; not replacing them')
             state = state[:i] + '[ ' + ', '.join(map(str, note_seq(cells))) + ' ]' + state[j:]
-            print(f'{track} sequencer {seq}: {len(cells)} notes')
+            print(f'{track} sequencer {seq}: {note_seq(cells)[4]} notes on {len(cells)} steps')
         hx = binascii.hexlify(state.encode('utf-8')).decode().upper()
         body = ''.join(f'\n{ind}{hx[k:k + 80]}' for k in range(0, len(hx), 80)) + f'\n{close_ind}'
         edits.append((bs, be, body))
