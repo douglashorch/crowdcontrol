@@ -7,6 +7,12 @@
 //   PANEL_PORT  artist panel port (default 4747, localhost only)
 //   --dry-run   print CCs instead of opening a MIDI port
 //   --hold-axes start with the crowd axes paused; drum commands still go out
+//
+// The conductor (conductor/) plays the set in bars. It follows Live's MIDI
+// clock on the virtual input "Crowd Control Clock" (Live: Preferences > Link,
+// Tempo & MIDI > Output "Crowd Control Clock" > Sync on), or a stand-in clock
+// at a fixed tempo. Panel endpoints: GET /conductor, POST /conductor
+// {run, soft, bpm}, POST /steer {words}, POST /plan {energy, mode, ...}.
 
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -16,11 +22,15 @@ import WebSocket from 'ws';
 import { AXES, MIDI_CHANNEL } from '../shared/axes.js';
 import { DRUM_CHANNEL, muteCC, fillsCC } from '../shared/drums.js';
 import { SYNTH_CHANNEL, synthCC } from '../shared/synths.js';
+import { BarClock } from '../conductor/clock.js';
+import { SoftClock } from '../conductor/softclock.js';
+import { Conductor } from '../conductor/conductor.js';
 import { Shaper, defaultSettings } from './shaper.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SETTINGS_FILE = path.join(HERE, '..', 'bridge-settings.json');
 const PORT_NAME = 'Crowd Control';
+const CLOCK_PORT_NAME = 'Crowd Control Clock';
 const TICK_MS = 50;
 
 // `cc` sends on the crowd channel; `ccOn` sends on any channel (the drum
@@ -28,7 +38,7 @@ const TICK_MS = 50;
 async function openMidi(dryRun) {
   if (dryRun) {
     const ccOn = (ch, n, v) => console.log(`ch ${ch} CC ${n} = ${v}`);
-    return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, label: 'dry run (no MIDI)' };
+    return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, onClock: () => {}, label: 'dry run (no MIDI)' };
   }
   let midi;
   try {
@@ -39,7 +49,12 @@ async function openMidi(dryRun) {
   const out = new midi.Output();
   out.openVirtualPort(PORT_NAME);
   const ccOn = (ch, n, v) => out.sendMessage([0xb0 | (ch - 1), n, v]);
-  return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, label: `MIDI port "${PORT_NAME}", channel ${MIDI_CHANNEL}` };
+  // Live sends its clock here when Sync is on for this port.
+  const clockIn = new midi.Input();
+  clockIn.ignoreTypes(true, false, true);
+  clockIn.openVirtualPort(CLOCK_PORT_NAME);
+  const onClock = (fn) => clockIn.on('message', (_dt, msg) => fn(msg));
+  return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, onClock, label: `MIDI port "${PORT_NAME}", channel ${MIDI_CHANNEL}` };
 }
 
 async function loadSettings() {
@@ -170,9 +185,55 @@ async function main() {
     },
   };
 
+  // --- conductor ---
+  const conductor = new Conductor({
+    log: (line) => console.log(`[conductor] ${line}`),
+    send: (m) => {
+      if (m.type === 'drum') actions.drum({ part: m.part, lane: m.lane, mute: m.mute });
+      else if (m.type === 'fills') actions.drum({ part: m.part, lane: m.lane, fills: m.fills });
+      else if (m.type === 'synth') actions.synth({ part: m.part, control: m.control, value: m.value });
+    },
+  });
+  const clock = new BarClock({
+    onTick: (pos) => conductor.onTick(pos),
+    onStart: (pos) => console.log(`[clock] start at bar ${pos.bar}`),
+    onStop: (pos) => console.log(`[clock] stop at bar ${pos.bar}`),
+  });
+  const softClock = new SoftClock(clock);
+  let liveClockSeen = false;
+  midi.onClock((msg) => {
+    if (!liveClockSeen) {
+      liveClockSeen = true;
+      if (softClock.running) softClock.stop();
+      console.log(`[clock] Live's clock is arriving on "${CLOCK_PORT_NAME}"`);
+    }
+    clock.handle(msg);
+  });
+  Object.assign(actions, {
+    // { run: true|false, soft: true, bpm: 129 }. soft = stand-in clock when Live sends none.
+    conductor({ run, soft, bpm }) {
+      if (run === false) {
+        conductor.stop();
+        softClock.stop();
+      } else if (run) {
+        conductor.start();
+        if (soft && !liveClockSeen) softClock.start(Number(bpm) || 129);
+      }
+    },
+    steer({ words }) {
+      if (typeof words === 'string' && words.trim()) conductor.steer(words);
+    },
+    plan(fields) {
+      conductor.plan(fields ?? {});
+    },
+  });
+
   http
     .createServer(async (req, res) => {
-      if (req.method === 'GET' && req.url === '/state') {
+      if (req.method === 'GET' && req.url === '/conductor') {
+        const body = { ...conductor.state(), clock: { ...clock.position(), playing: clock.playing, source: liveClockSeen ? 'Live' : softClock.running ? 'stand-in' : 'none' } };
+        res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+      } else if (req.method === 'GET' && req.url === '/state') {
         res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(state()));
       } else if (req.method === 'POST' && actions[req.url.slice(1)]) {
         actions[req.url.slice(1)](await readBody(req));
