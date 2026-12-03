@@ -47,7 +47,7 @@
 <div class="bar">
   <label>Glide <input id="glide" type="range" min="0" max="20" step="0.5"><output id="glideOut"></output></label>
   <button id="mapping" title="Pauses normal output so you can map one axis at a time in Live">MIDI mapping mode</button>
-  <button id="reset" title="Returns every axis to the centre for everyone">Reset crowd to centre</button>
+  <button id="reset" title="Forgets the room's steps and votes; the crowd macros glide back to centre">Reset crowd</button>
 </div>
 
 <section class="cond">
@@ -60,12 +60,15 @@
     <button id="condStop">Stop</button>
     <input id="steerWords" placeholder="darker · fuller · simpler · more complex · techno · melodic · new chapter · home" autocomplete="off">
     <button id="condDrop" title="A breakdown with a snare roll, then the drop (about 16 bars)">Drop</button>
-    <button id="condCrowd" title="Crowd Energy, Colour and Complexity also lean the music from the next phrase">Crowd leans the music</button>
+  </div>
+  <div class="row">
+    <label title="How much the room's votes move the song. 100%: a room all pressing one button moves it one step every 8 bars. 25%: one step every 32 bars. 0: votes do nothing.">Crowd amount <input id="amount" type="range" min="0" max="1" step="0.05"><output id="amountOut"></output></label>
+    <span id="crowdStatus" style="color:var(--dim)"></span>
   </div>
 </section>
 
 <div id="axes"></div>
-<p class="legend">Grey band: the range you allow. Thin line: where the crowd is. Orange: what Ableton is receiving.</p>
+<p class="legend">The crowd macros follow the room's steps. Grey band: the range you allow. Thin line: where the room's steps put it. Orange: what Ableton is receiving.</p>
 
 <script>
 const $ = (s, el = document) => el.querySelector(s);
@@ -105,7 +108,7 @@ function build(state) {
   $('#condStart').addEventListener('click', () => post('/conductor', { run: true }));
   $('#condStop').addEventListener('click', () => post('/conductor', { run: false }));
   $('#condDrop').addEventListener('click', () => post('/steer', { words: 'drop' }));
-  $('#condCrowd').addEventListener('click', () => post('/conductor', { crowd: !$('#condCrowd').classList.contains('on') }));
+  $('#amount').addEventListener('input', (e) => { $('#amountOut').textContent = pct(+e.target.value); post('/conductor', { amount: +e.target.value }); });
   $('#steerWords').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !e.target.value.trim()) return;
     post('/steer', { words: e.target.value });
@@ -118,7 +121,7 @@ function render(state) {
   if (!built) build(state);
   $('#conn').textContent = state.connected ? 'relay connected' : 'relay disconnected';
   $('#conn').className = 'pill ' + (state.connected ? 'ok' : 'bad');
-  $('#people').textContent = `${state.people} connected · ${state.voting} voting`;
+  $('#people').textContent = `${state.voting} voting`;
   $('#midi').textContent = state.midi;
   document.body.classList.toggle('mapping', state.mapping);
   $('#mapping').classList.toggle('on', state.mapping);
@@ -143,12 +146,15 @@ const NAMES = { intro: 'Intro', build: 'Build', peak: 'Peak', groove: 'Groove', 
 function renderConductor(c) {
   if (!c) return;
   const s = c.scene, m = c.music, clock = c.clock;
-  const lean = Object.entries(c.crowd).filter(([, v]) => v).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(' ');
   const where = m.running ? `${NAMES[m.section]} bar ${m.bar}/${m.of}${m.dropIn !== null ? ` · drop in ${m.dropIn} bars` : ''}` : 'stopped';
   const clockText = clock.source === 'none' ? 'no clock yet: press Play in Live' : `${clock.source} clock${clock.playing ? `, bar ${clock.bar}` : ', stopped'}`;
-  $('#condStatus').textContent = `${where} · ${clockText} · energy ${s.energy}${s.breakdown ? ' (breakdown)' : ''} · ${s.mode} · tone ${s.tone} · busy ${s.busy} · chapter ${s.chapter + 1}${lean ? ` · crowd ${lean}` : ''}`;
+  $('#condStatus').textContent = `${where} · ${clockText} · energy ${s.energy}${s.breakdown ? ' (breakdown)' : ''} · ${s.mode} · tone ${s.tone} · busy ${s.busy} · chapter ${s.chapter + 1}`;
   $('#condStart').classList.toggle('on', c.running);
-  $('#condCrowd').classList.toggle('on', c.crowdOn);
+  if (!dragging) { $('#amount').value = c.amount; $('#amountOut').textContent = pct(c.amount); }
+  const votes = Object.entries(c.votes).map(([k, v]) => `${k} ${v}`).join(', ') || 'none yet';
+  const pressure = Object.entries(c.pressure).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(', ') || 'none';
+  const steps = Object.entries(c.crowdSteps).filter(([, v]) => v).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(', ') || 'none';
+  $('#crowdStatus').textContent = `votes this phrase: ${votes} · toward a step: ${pressure} · room's steps so far: ${steps}`;
 }
 
 setInterval(() => fetch('/state').then((r) => r.json()).then(render).catch(() => {

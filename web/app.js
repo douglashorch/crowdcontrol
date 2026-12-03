@@ -1,82 +1,61 @@
-const axesEl = document.getElementById('axes');
-const statusEl = document.getElementById('status');
-const $ = (id) => document.getElementById(id);
+// The audience page: five vote buttons and where the song is. Talks to the
+// relay's API (relay/api.js) with plain requests, so it runs on Vercel.
+const BUTTONS = [
+  { id: 'darker', label: 'Darker' },
+  { id: 'brighter', label: 'Brighter' },
+  { id: 'harder', label: 'Harder' },
+  { id: 'calmer', label: 'Calmer' },
+  { id: 'busier', label: 'Busier' },
+]; // keep in step with shared/buttons.js
 const SECTIONS = { intro: 'Intro', build: 'Building', peak: 'Peak', groove: 'Groove', break: 'Breakdown', drop: 'Drop' };
-let socket;
-let retryMs = 500;
+const $ = (id) => document.getElementById(id);
 
-function build(axes) {
-  axesEl.innerHTML = axes
-    .map(
-      (a) => `
-    <section class="axis" data-id="${a.id}" aria-label="${a.name}">
-      <div class="track"><div class="fill"></div><div class="dot"></div></div>
-      <div class="buttons">
-        <button data-dir="-1">${a.low}<span class="push"></span></button>
-        <button data-dir="1">${a.high}<span class="push"></span></button>
-      </div>
-    </section>`
-    )
-    .join('');
-}
+// One id per phone, so the relay can count one vote per second per phone.
+const voter = localStorage.getItem('voter') ?? Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+localStorage.setItem('voter', voter);
 
-// Where the song is.
-function renderMusic(m) {
-  $('now').hidden = !m?.running;
-  if (!m?.running) return;
-  $('section').textContent = SECTIONS[m.section] ?? '';
-  $('where').textContent = m.dropIn !== null && m.dropIn !== undefined
-    ? (m.dropIn <= 1 ? 'Drop now' : `Drop in ${m.dropIn} bars`)
-    : m.bar && m.of ? `bar ${m.bar} of ${m.of}` : '';
-  $('progress').style.width = m.bar && m.of ? Math.min(100, (m.bar / m.of) * 100) + '%' : '0';
-}
+$('buttons').innerHTML = BUTTONS.map((b) => `
+  <button data-id="${b.id}"><span class="label">${b.label}</span><span class="pressure"></span></button>`).join('');
 
-function render(state) {
-  renderMusic(state.music);
-  statusEl.className = '';
-  statusEl.textContent = state.people === 1 ? 'You are the only one here. It is all yours.' : `${state.people} people steering`;
-  for (const [id, a] of Object.entries(state.axes)) {
-    const el = axesEl.querySelector(`[data-id="${id}"]`);
-    if (!el) continue;
-    const pct = a.value * 100;
-    el.querySelector('.dot').style.left = pct + '%';
-    const fill = el.querySelector('.fill');
-    fill.style.left = Math.min(50, pct) + '%';
-    fill.style.width = Math.abs(pct - 50) + '%';
-    // Underline on each button shows how hard the room is pushing that way right now.
-    const total = Math.max(4, a.up + a.down);
-    el.querySelector('[data-dir="-1"] .push').style.transform = `scaleX(${a.down / total})`;
-    el.querySelector('[data-dir="1"] .push').style.transform = `scaleX(${a.up / total})`;
-  }
-}
-
-axesEl.addEventListener('click', (e) => {
+$('buttons').addEventListener('click', (e) => {
   const button = e.target.closest('button');
-  if (!button || socket?.readyState !== WebSocket.OPEN) return;
-  socket.send(JSON.stringify({ type: 'vote', axis: button.closest('.axis').dataset.id, dir: Number(button.dataset.dir) }));
+  if (!button) return;
+  fetch('api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ voter, button: button.dataset.id }) }).catch(() => {});
   button.classList.remove('tapped');
   void button.offsetWidth; // restart the animation
   button.classList.add('tapped');
   navigator.vibrate?.(8);
 });
 
-function connect() {
-  socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
-  socket.onopen = () => (retryMs = 500);
-  socket.onmessage = (e) => {
-    const msg = JSON.parse(e.data);
-    if (msg.type === 'hello') build(msg.axes);
-    else if (msg.type === 'state') render(msg);
-  };
-  socket.onclose = () => {
-    statusEl.className = 'offline';
-    statusEl.textContent = 'Reconnecting…';
-    setTimeout(connect, retryMs);
-    retryMs = Math.min(retryMs * 2, 8000);
-  };
+function render({ music: m, voting }) {
+  $('status').className = '';
+  $('status').textContent = !m.running ? 'The music is not being steered right now.' : voting <= 1 ? 'Your votes steer the music.' : `${voting} people voting`;
+  $('now').hidden = !m.running;
+  $('buttons').classList.toggle('idle', !m.running);
+  if (!m.running) {
+    $('moved').textContent = '';
+    return;
+  }
+  $('section').textContent = SECTIONS[m.section] ?? '';
+  $('where').textContent = m.dropIn !== null ? (m.dropIn <= 1 ? 'Drop now' : `Drop in ${m.dropIn} bars`) : m.bar && m.of ? `bar ${m.bar} of ${m.of}` : '';
+  $('progress').style.width = m.bar && m.of ? Math.min(100, (m.bar / m.of) * 100) + '%' : '0';
+  $('moved').textContent = m.moved ? `The room made it ${m.moved}.` : '';
+  // The line under each button fills as the room's votes build toward a nudge.
+  for (const b of BUTTONS) $('buttons').querySelector(`[data-id="${b.id}"] .pressure`).style.transform = `scaleX(${m.pressure?.[b.id] ?? 0})`;
 }
-connect();
-// Phones suspend sockets when the screen locks; reconnect promptly on return.
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && socket.readyState === WebSocket.CLOSED) connect();
-});
+
+let failures = 0;
+async function poll() {
+  try {
+    const res = await fetch('api/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    render(await res.json());
+    failures = 0;
+  } catch {
+    failures += 1;
+    $('status').className = 'offline';
+    $('status').textContent = 'Reconnecting…';
+  }
+  setTimeout(poll, document.hidden ? 10_000 : Math.min(2000 * (1 + failures), 10_000));
+}
+poll();

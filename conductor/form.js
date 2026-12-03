@@ -205,25 +205,3 @@ export function steer(scene, word) {
   return { scene: s, flags };
 }
 
-// The crowd's lean, from the phone sliders (0..1, 0.5 = centre). Only a clear
-// push counts: within 0.15 of the centre there is no lean. Energy and
-// Complexity lean one step at most, Colour two (it has five shades).
-export function crowdLean(values = {}) {
-  const step = (x, most) => {
-    const d = (typeof x === 'number' ? x : 0.5) - 0.5;
-    if (Math.abs(d) < 0.15) return 0;
-    return Math.sign(d) * Math.min(most, Math.ceil((Math.abs(d) - 0.15) / (0.35 / most)));
-  };
-  return { energy: step(values.energy, 1), tone: step(values.colour, 2), busy: step(values.complexity, 1) };
-}
-
-// A scene with the crowd's lean added on top of the form and the artist's steering.
-export function withCrowd(scene, lean) {
-  if (!lean) return scene;
-  return {
-    ...scene,
-    energy: clamp(scene.energy + lean.energy, 0, 5),
-    tone: clamp(scene.tone + lean.tone, -2, 2),
-    busy: clamp(scene.busy + lean.busy, 0, 3),
-  };
-}

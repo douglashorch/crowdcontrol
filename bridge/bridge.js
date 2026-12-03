@@ -1,8 +1,11 @@
-// Bridge: runs on the laptop next to Ableton. Connects out to the relay,
-// shapes the crowd's values (see shaper.js) and sends them as MIDI CCs on a
-// virtual port called "Crowd Control". Also serves the artist panel.
+// Bridge: runs on the laptop next to Ableton. Once a second it sends the
+// relay where the song is and takes the audience's votes (relay/api.js); the
+// conductor turns the votes into small steps at each phrase line, scaled by
+// the artist's Crowd amount. The room's steps also move the crowd macros
+// (shaper.js -> MIDI CC on the virtual port "Crowd Control"). Also serves
+// the artist panel.
 //
-//   RELAY_URL   relay address (default ws://localhost:8080)
+//   RELAY_URL   relay address: http://localhost:8080 (default) or the Vercel URL
 //   CROWD_KEY   key the relay expects, if it has one
 //   PANEL_PORT  artist panel port (default 4747, localhost only)
 //   --dry-run   print CCs instead of opening a MIDI port
@@ -12,18 +15,12 @@
 // clock on the virtual input "Crowd Control Clock" (Live: Preferences > Link,
 // Tempo & MIDI > Output "Crowd Control Clock" > Sync on), or a stand-in clock
 // at a fixed tempo. Panel endpoints: GET /conductor, POST /conductor
-// {run, soft, bpm, crowd}, POST /steer {words}, POST /plan {energy, mode, ...}.
-//
-// The crowd reaches the conductor too: Energy, Colour and Complexity on the
-// phones lean the music from the next phrase (more lanes, darker/brighter,
-// busier). Drops stay the artist's. The bridge sends the song's position
-// back so the phones can show it.
+// {run, soft, bpm, amount}, POST /steer {words}, POST /plan {energy, mode, ...}.
 
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import WebSocket from 'ws';
 import { AXES, MIDI_CHANNEL } from '../shared/axes.js';
 import { DRUM_CHANNEL, muteCC, fillsCC } from '../shared/drums.js';
 import { SYNTH_CHANNEL, synthCC } from '../shared/synths.js';
@@ -37,6 +34,7 @@ const SETTINGS_FILE = path.join(HERE, '..', 'bridge-settings.json');
 const PORT_NAME = 'Crowd Control';
 const CLOCK_PORT_NAME = 'Crowd Control Clock';
 const TICK_MS = 50;
+const POLL_MS = 1000;
 
 // `cc` sends on the crowd channel; `ccOn` sends on any channel (the drum
 // controls the Beatstep shares, see shared/drums.js).
@@ -67,7 +65,7 @@ async function loadSettings() {
   try {
     const saved = JSON.parse(await readFile(SETTINGS_FILE, 'utf8'));
     if (typeof saved.glide === 'number') settings.glide = saved.glide;
-    if (typeof saved.crowdSteers === 'boolean') settings.crowdSteers = saved.crowdSteers;
+    if (typeof saved.crowdAmount === 'number') settings.crowdAmount = saved.crowdAmount;
     for (const a of AXES) Object.assign(settings.axes[a.id], saved.axes?.[a.id]);
   } catch {
     // first run, or unreadable file: defaults
@@ -90,7 +88,7 @@ const readBody = (req) =>
 
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
-  const relayUrl = (process.env.RELAY_URL ?? 'ws://localhost:8080').replace(/^http/, 'ws').replace(/\/$/, '');
+  const relayUrl = (process.env.RELAY_URL ?? 'http://localhost:8080').replace(/^ws/, 'http').replace(/\/$/, '');
   const key = process.env.CROWD_KEY ?? '';
   const panelPort = Number(process.env.PANEL_PORT ?? 4747);
 
@@ -100,8 +98,8 @@ async function main() {
   // only drum commands reach Live until the panel switches mapping off.
   if (process.argv.includes('--hold-axes')) settings.mapping = true;
   const shaper = new Shaper(AXES, settings);
-  const status = { connected: false, people: 0, voting: 0 };
-  const save = () => writeFile(SETTINGS_FILE, JSON.stringify({ glide: settings.glide, crowdSteers: settings.crowdSteers !== false, axes: settings.axes }, null, 2)).catch(() => {});
+  const status = { connected: false, voting: 0, votes: {} }; // votes: totals since the bridge started
+  const save = () => writeFile(SETTINGS_FILE, JSON.stringify({ glide: settings.glide, crowdAmount: conductor.amount, axes: settings.axes }, null, 2)).catch(() => {});
 
   // --- conductor ---
   const conductor = new Conductor({
@@ -112,43 +110,42 @@ async function main() {
       else if (m.type === 'synth') actions.synth({ part: m.part, control: m.control, value: m.value });
     },
   });
-  conductor.crowdOn = settings.crowdSteers !== false;
+  if (typeof settings.crowdAmount === 'number') conductor.amount = settings.crowdAmount;
 
-  // --- relay connection, with reconnect ---
-  let socket;
-  const connect = () => {
-    socket = new WebSocket(`${relayUrl}/ws?role=device&key=${encodeURIComponent(key)}`);
-    socket.on('open', () => {
+  // --- relay: send where the song is, take the votes ---
+  let polling = false;
+  setInterval(async () => {
+    if (polling) return;
+    polling = true;
+    try {
+      const res = await fetch(`${relayUrl}/api/bridge`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}) },
+        body: JSON.stringify({ music: conductor.music() }),
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.status === 401) throw new Error('the relay rejected the key: check CROWD_KEY');
+      if (!res.ok) throw new Error(`relay answered ${res.status}`);
+      const { votes, voting } = await res.json();
+      if (!status.connected) console.log(`Connected to relay ${relayUrl}`);
       status.connected = true;
-      console.log(`Connected to relay ${relayUrl}`);
-    });
-    socket.on('message', (raw) => {
-      const msg = JSON.parse(raw);
-      if (msg.type !== 'state') return;
-      status.people = msg.people;
-      status.voting = msg.voting;
-      const values = Object.fromEntries(Object.entries(msg.axes).map(([id, a]) => [id, a.value]));
-      shaper.setCrowd(values);
-      conductor.setCrowd(values);
-    });
-    socket.on('close', (code) => {
-      if (status.connected) console.log('Relay connection lost, retrying...');
-      if (code === 4401) console.log('Relay rejected the key. Check CROWD_KEY.');
+      status.voting = voting;
+      conductor.addVotes(votes);
+      for (const [id, n] of Object.entries(votes ?? {})) status.votes[id] = (status.votes[id] ?? 0) + n;
+    } catch (err) {
+      if (status.connected || !status.error) console.log(`Relay ${relayUrl}: ${err.message}. Retrying...`);
       status.connected = false;
-      setTimeout(connect, 2000); // output simply holds its last value meanwhile
-    });
-    socket.on('error', () => {});
-  };
-  connect();
+      status.error = err.message;
+    } finally {
+      polling = false;
+    }
+  }, POLL_MS);
 
   // --- output loop ---
   setInterval(() => {
+    shaper.setCrowd(conductor.crowdMacros()); // the room's steps, gliding
     for (const c of shaper.tick(TICK_MS / 1000)) midi.cc(c.cc, c.value);
   }, TICK_MS);
-  // the song's position, for the phones
-  setInterval(() => {
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'music', ...conductor.music() }));
-  }, 250);
 
   // --- artist panel ---
   const state = () => ({
@@ -192,8 +189,11 @@ async function main() {
       midi.cc(a.cc, v === 127 ? 126 : v + 1);
       midi.cc(a.cc, v);
     },
+    // Forget the room's steps and votes: crowd macros glide back to centre.
     reset() {
-      if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'reset' }));
+      conductor.crowdSteps = { colour: 0, energy: 0, complexity: 0 };
+      conductor.pressure = {};
+      conductor.votes = {};
     },
     // Drum lanes, on the Beatstep's own mappings: { part, lane, mute } and/or
     // { part, lane, fills }. The Beatstep overrides whenever it is touched.
@@ -227,11 +227,11 @@ async function main() {
     clock.handle(msg);
   });
   Object.assign(actions, {
-    // { run: true|false, soft: true, bpm: 129, crowd: true|false }. soft = stand-in
-    // clock when Live sends none; crowd = whether the crowd leans the music.
-    conductor({ run, soft, bpm, crowd }) {
-      if (typeof crowd === 'boolean') {
-        conductor.crowdOn = settings.crowdSteers = crowd;
+    // { run: true|false, soft: true, bpm: 129, amount: 0..1 }. soft = stand-in
+    // clock when Live sends none; amount = how much the room's votes move the song.
+    conductor({ run, soft, bpm, amount }) {
+      if (typeof amount === 'number') {
+        conductor.amount = Math.max(0, Math.min(1, amount));
         save();
       }
       if (run === false) {

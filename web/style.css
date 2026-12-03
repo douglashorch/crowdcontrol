@@ -13,32 +13,28 @@ header { margin-bottom: 12px; }
 h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.01em; }
 #status { margin: 0; color: var(--dim); font-size: 14px; }
 #status.offline { color: #ff8a8a; }
-main { flex: 1; display: flex; flex-direction: column; gap: 10px; }
 footer { color: var(--dim); font-size: 13px; text-align: center; margin-top: 14px; }
 
-.axis { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-.axis[data-id=colour] { --hue: #f6c453; }
-.axis[data-id=energy] { --hue: #ff6b5e; }
-.axis[data-id=complexity] { --hue: #6fb1ff; }
-.axis[data-id=space] { --hue: #b48cff; }
-.axis[data-id=texture] { --hue: #5fd3a6; }
-
-.track { position: relative; height: 8px; border-radius: 4px; background: #0a0b0d; }
-.track::before { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line); }
-.fill { position: absolute; top: 0; bottom: 0; background: var(--hue); opacity: 0.45; border-radius: 4px; transition: left 0.3s, width 0.3s; }
-.dot { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 12px var(--hue); transition: left 0.3s; }
-
-.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-button { position: relative; overflow: hidden; min-height: 54px; border-radius: 10px; border: 1px solid var(--line); background: #20242b; color: var(--text); font: inherit; font-weight: 600; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-button:active { transform: scale(0.97); }
-button.tapped { animation: tap 0.35s ease-out; }
-button .push { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--hue); transform-origin: left; transform: scaleX(0); transition: transform 0.3s; }
-button:first-child .push { transform-origin: right; }
-@keyframes tap { from { background: var(--hue); color: #111; } to { background: #20242b; color: var(--text); } }
-#now { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+#now { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 4px; }
 .now-text { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 #section { font-size: 17px; }
 #where { color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
 .progress { height: 4px; border-radius: 2px; background: #0a0b0d; overflow: hidden; }
 #progress { height: 100%; width: 0; background: var(--text); opacity: 0.7; transition: width 0.5s; }
-@media (prefers-reduced-motion: reduce) { .fill, .dot, button .push { transition: none; } button.tapped { animation: none; } }
+#moved { min-height: 1.4em; margin: 6px 2px; color: var(--dim); font-size: 14px; }
+
+main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10px; }
+main.idle { opacity: 0.5; }
+[data-id=darker] { --hue: #7f8cff; }
+[data-id=brighter] { --hue: #f6c453; }
+[data-id=harder] { --hue: #ff6b5e; }
+[data-id=calmer] { --hue: #5fd3a6; }
+[data-id=busier] { --hue: #b48cff; grid-column: 1 / -1; }
+
+button { position: relative; overflow: hidden; min-height: 92px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 20px; font-weight: 650; letter-spacing: 0.01em; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--hue); }
+button:active { transform: scale(0.97); }
+button.tapped { animation: tap 0.35s ease-out; }
+.pressure { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--hue); transform-origin: left; transform: scaleX(0); transition: transform 0.6s; }
+@keyframes tap { from { background: var(--hue); color: #111; } to { background: var(--card); color: var(--text); } }
+@media (prefers-reduced-motion: reduce) { #progress, .pressure { transition: none; } button.tapped { animation: none; } }

@@ -1,9 +1,12 @@
 # Crowd Control
 
-An audience steers a live Ableton set from their phones. Phones → relay
-(`relay/`, `web/`) → bridge on the Mac (`bridge/`) → MIDI CC on channel 15,
-CC 20–24 → rack macros in Live. Five axes: Colour, Energy, Complexity,
-Space, Texture (`shared/axes.js`).
+An audience steers a live Ableton set from their phones. Phones vote with
+five buttons (`shared/buttons.js`, no sliders, no Drop button: drops are the
+artist's only) → vote API (`relay/api.js`; Vercel Functions in `api/`, or
+`relay/server.js` on the laptop) → bridge on the Mac (`bridge/`) polls it →
+the conductor (`conductor/`) turns each phrase's votes into small steps,
+scaled by the artist's Crowd amount → drum mutes, Polymath controls and the
+crowd macros (ch 15 CC 20–24, `shared/axes.js`) in Live.
 
 This repo is cloned into `~/Music/Ableton/FlowMaster/CrowdControl`, the
 folder that holds the Ableton project, so the sets in

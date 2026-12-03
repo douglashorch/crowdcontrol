@@ -1,43 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import WebSocket from 'ws';
-import { Crowd } from '../relay/crowd.js';
+import { MemoryStore, makeApi, pickMusic } from '../relay/api.js';
 import { startRelay } from '../relay/server.js';
 import { Shaper, defaultSettings } from '../bridge/shaper.js';
-import { AXES, AXIS_IDS } from '../shared/axes.js';
+import { AXES } from '../shared/axes.js';
 
-test('a lone voter moves an axis; rapid repeat taps are ignored', () => {
-  const crowd = new Crowd(AXIS_IDS);
-  assert.equal(crowd.vote('a', 'colour', 1, 1000), true);
-  assert.equal(crowd.vote('a', 'colour', 1, 1100), false); // inside 400 ms
-  assert.equal(crowd.vote('a', 'energy', -1, 1100), true); // other axis is fine
-  assert.equal(crowd.values.colour, 0.56);
-  assert.equal(crowd.values.energy, 0.44);
+test('votes: one per phone per second, any button; take() empties the box', async () => {
+  const store = new MemoryStore();
+  assert.equal(await store.vote('phone1', 'darker', 0), true);
+  assert.equal(await store.vote('phone1', 'harder', 500), false, 'too soon');
+  assert.equal(await store.vote('phone1', 'darker', 1000), true);
+  assert.equal(await store.vote('phone2', 'calmer', 1000), true);
+  assert.deepEqual(await store.take(), { darker: 2, calmer: 1 });
+  assert.deepEqual(await store.take(), {});
+  assert.equal((await store.state(1000)).voting, 2);
+  assert.equal((await store.state(120_000)).voting, 0, 'quiet phones stop counting');
 });
 
-test('bad input is rejected and values stay within 0..1', () => {
-  const crowd = new Crowd(AXIS_IDS);
-  assert.equal(crowd.vote('a', 'nope', 1, 0), false);
-  assert.equal(crowd.vote('a', 'colour', 5, 0), false);
-  for (let i = 0; i < 50; i++) crowd.vote('a', 'colour', 1, i * 500);
-  assert.equal(crowd.values.colour, 1);
-});
-
-test('each tap weighs less as more people vote', () => {
-  const crowd = new Crowd(AXIS_IDS);
-  for (let i = 0; i < 99; i++) crowd.vote(`p${i}`, 'space', i % 2 ? 1 : -1, 0); // 99 voters, roughly balanced
-  const before = crowd.values.space;
-  crowd.vote('late', 'space', 1, 1);
-  assert.ok(Math.abs(crowd.values.space - before - 0.006) < 1e-9); // 0.06 / sqrt(100)
-});
-
-test('snapshot reports recent pressure and forgets old pushes', () => {
-  const crowd = new Crowd(AXIS_IDS);
-  crowd.vote('a', 'texture', 1, 0);
-  crowd.vote('b', 'texture', -1, 0);
-  crowd.vote('c', 'texture', 1, 0);
-  assert.deepEqual({ up: 2, down: 1 }, { up: crowd.snapshot(100).texture.up, down: crowd.snapshot(100).texture.down });
-  assert.equal(crowd.snapshot(60_000).texture.up, 0);
+test('only known music fields reach the phones', () => {
+  assert.deepEqual(pickMusic({ running: false, section: 'drop' }), { running: false });
+  const m = pickMusic({ running: true, section: 'nope', bar: 3, of: 32, dropIn: null, pressure: { darker: 2, evil: 1 }, moved: '<b>', x: 1 });
+  assert.deepEqual(m, { running: true, section: null, bar: 3, of: 32, dropIn: null, pressure: { darker: 1, brighter: 0, harder: 0, calmer: 0, busier: 0 }, moved: null });
 });
 
 test('shaper: glide, influence, range, freeze and mapping mode', () => {
@@ -77,55 +60,28 @@ test('shaper: glide, influence, range, freeze and mapping mode', () => {
   assert.equal(after.find((c) => c.id === 'colour').value, Math.round(0.2 * 127));
 });
 
-test('relay end to end: phone votes reach the device; devices need the key', async () => {
+test('relay end to end: phone votes reach the bridge; the bridge needs the key', async () => {
   const relay = startRelay({ port: 0, key: 'secret' });
   await new Promise((r) => relay.server.once('listening', r));
-  const base = `ws://localhost:${relay.server.address().port}/ws`;
-  const open = (url) => new Promise((resolve) => { const s = new WebSocket(url); s.once('open', () => resolve(s)); });
-  const nextState = (s) => new Promise((resolve) => s.on('message', function on(raw) {
-    const m = JSON.parse(raw);
-    if (m.type === 'state') { s.off('message', on); resolve(m); }
-  }));
+  const base = `http://localhost:${relay.server.address().port}`;
+  const post = (path, body, headers = {}) => fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
 
-  const rejected = await new Promise((resolve) => new WebSocket(`${base}?role=device&key=wrong`).once('close', resolve));
-  assert.equal(rejected, 4401);
+  assert.equal((await post('/api/vote', { voter: 'abcdef123456', button: 'darker' })).status, 200);
+  assert.equal((await post('/api/vote', { voter: 'abcdef999999', button: 'louder' })).status, 400);
+  assert.equal((await post('/api/vote', { voter: 'x', button: 'darker' })).status, 400);
+  assert.equal((await post('/api/bridge', { music: {} }, { authorization: 'Bearer wrong' })).status, 401);
 
-  const device = await open(`${base}?role=device&key=secret`);
-  const phone = await open(base);
-  phone.send(JSON.stringify({ type: 'vote', axis: 'energy', dir: 1 }));
-  phone.send('not json');
-  phone.send(JSON.stringify({ type: 'reset' })); // phones cannot reset
-  await nextState(device);
-  let state = await nextState(device);
-  assert.equal(state.axes.energy.value, 0.56);
-  assert.equal(state.people, 1);
-
-  device.send(JSON.stringify({ type: 'reset' }));
-  await nextState(device);
-  state = await nextState(device);
-  assert.equal(state.axes.energy.value, 0.5);
+  const music = { running: true, section: 'build', bar: 5, of: 32, dropIn: null, pressure: { darker: 0.5 } };
+  const res = await (await post('/api/bridge', { music }, { authorization: 'Bearer secret' })).json();
+  assert.deepEqual(res, { votes: { darker: 1 }, voting: 1 });
+  const state = await (await fetch(base + '/api/state')).json();
+  assert.equal(state.music.section, 'build');
+  assert.equal(state.music.pressure.darker, 0.5);
+  assert.equal((await fetch(base + '/')).status, 200);
   await relay.close();
 });
 
-test('relay passes the song position from the bridge to the phones, and only known fields', async () => {
-  const relay = startRelay({ port: 0, key: 'k' });
-  await new Promise((r) => relay.server.once('listening', r));
-  const base = `ws://localhost:${relay.server.address().port}/ws`;
-  const open = (url) => new Promise((resolve) => { const s = new WebSocket(url); s.once('open', () => resolve(s)); });
-  const nextState = (s) => new Promise((resolve) => s.on('message', function on(raw) {
-    const m = JSON.parse(raw);
-    if (m.type === 'state') { s.off('message', on); resolve(m); }
-  }));
-  const device = await open(`${base}?role=device&key=k`);
-  const phone = await open(base);
-  device.send(JSON.stringify({ type: 'music', running: true, section: 'break', bar: 20, of: 32, dropIn: 13, evil: '<script>' }));
-  phone.send(JSON.stringify({ type: 'music', running: true, section: 'drop' })); // phones cannot set it
-  await nextState(phone);
-  const state = await nextState(phone);
-  assert.deepEqual(state.music, { running: true, section: 'break', bar: 20, of: 32, dropIn: 13 });
-  device.close();
-  await new Promise((r) => setTimeout(r, 50));
-  await nextState(phone);
-  assert.deepEqual((await nextState(phone)).music, { running: false }, 'no bridge, nothing conducting');
-  await relay.close();
+test('the API refuses the bridge on Vercel when no key is set', async () => {
+  const api = makeApi(new MemoryStore(), { requireKey: true });
+  assert.equal((await api.bridge(new Request('http://x/api/bridge', { method: 'POST', body: '{}' }))).status, 503);
 });

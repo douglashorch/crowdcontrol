@@ -1,9 +1,9 @@
 # Crowd Control
 
-Let an audience steer a live Ableton set from their phones. People tap
-"darker / lighter", "calmer / more intense" and so on; the crowd's combined
-push arrives in Live as five slowly gliding MIDI controllers that you map to
-rack macros.
+Let an audience steer a live Ableton set from their phones. People vote
+with five buttons (Darker, Brighter, Harder, Calmer, Busier). Every 8 bars
+the conductor moves the song a small step the room's way, as far as the
+artist's Crowd amount allows.
 
 ```
 phones ──▶ relay (web page + votes) ──▶ bridge (your laptop) ──▶ MIDI CC ──▶ Ableton Live
@@ -61,7 +61,7 @@ Needs Node 20 or newer.
 
 ```sh
 npm install
-npm run relay      # terminal 1: audience page on http://localhost:8080
+npm run relay      # terminal 1: audience page + vote API on http://localhost:8080, votes in memory
 npm run bridge     # terminal 2: MIDI port "Crowd Control" + panel on http://localhost:4747
 ```
 
@@ -92,62 +92,60 @@ port, for testing without Live.
 
 Settings are saved to `bridge-settings.json` next to the code.
 
-## Playing to a real audience
+## Hosting on Vercel
 
-The relay has to be reachable from the audience's phones, so run it on any
-host that supports WebSockets and long-running Node processes (Fly.io,
-Render, Railway, a VPS). Serverless platforms such as Vercel will not hold
-the connections open.
+The phone page (`web/`) and its API (`api/`, `relay/api.js`) deploy to
+Vercel; `.vercelignore` keeps the sets and samples out. Phones and the bridge
+use plain requests (phones ask for the state every 2 seconds, the bridge
+every second), so no connection has to stay open. Votes live in Upstash
+Redis from the Vercel Marketplace, which sets `KV_REST_API_URL` and
+`KV_REST_API_TOKEN`. Set `CROWD_KEY` on the Vercel project, then on the laptop:
 
 ```sh
-# on the host
-CROWD_KEY=some-long-secret PORT=8080 npm run relay
-
-# on your laptop
-RELAY_URL=wss://your-relay.example.com CROWD_KEY=some-long-secret npm run bridge
+RELAY_URL=https://your-project.vercel.app CROWD_KEY=the-same-key npm run bridge
 ```
 
-`CROWD_KEY` stops anyone else from connecting as the bridge and resetting
-the room. The bridge only makes an outbound connection, so venue wifi or a
-phone hotspot is enough. If the connection drops, Live keeps the last values
-and the bridge reconnects by itself.
+The bridge only makes outbound requests, so venue wifi or a phone hotspot
+is enough. If the connection drops, the song keeps playing and the bridge
+retries by itself.
 
 ## The crowd and the conductor
 
-The conductor (`conductor/`) plays the set in bars: drum lanes, Polymath
-sequencers and octaves, in an 8-bar phrase / 32-bar section song form. The
-crowd reaches it as well as the macros:
+The audience gets five buttons: **Darker, Brighter, Harder, Calmer,
+Busier** (`shared/buttons.js`). There are no sliders. Each tap is a vote.
 
-- **Energy, Colour, Complexity** lean the music from the next phrase line
-  when the crowd pushes clearly away from the centre (more than 0.15):
-  one more or one fewer drum layer, darker or brighter octaves (Colour can
-  go two steps), busier or calmer sequencers.
-- Space and Texture stay on the macros only.
-- **Drops are the artist's only.** The phones have no Drop button; they
-  show the section, the bar, and "Drop in N bars" when one is coming.
+- The conductor (`conductor/`) plays the set in bars and counts the votes
+  of each 8-bar phrase. At each phrase line, each button gains pressure
+  equal to its share of the votes times your **Crowd amount**. A vote for
+  Darker also takes pressure off Brighter (and Harder off Calmer). Buttons
+  nobody pressed lose half their pressure.
+- When a button's pressure reaches 1, the song moves **one step** that way,
+  from where it is now, with the same words you use (`darker`, `harder`, ...).
+  At the darkest shade, Darker changes nothing more. One step per phrase at most.
+- **Crowd amount** (artist panel): at 100% a room that all presses one
+  button moves the song one step every 8 bars; at 25% (the default), one
+  step every 32 bars; at 0, the votes do nothing.
+- The room's steps also move the crowd macros (Colour, Energy, Complexity,
+  CC 20–22) by 0.1 per step, gliding. Space and Texture stay at centre.
+- **Drops are the artist's only.** The phones show the section, the bar,
+  "Drop in N bars", how close each button is to a step, and the room's
+  last step.
 
 In the artist panel, the Conductor box starts and stops it, takes steering
 words (darker, fuller, simpler, more complex, techno, melodic, new chapter,
-home) and calls a drop. "Crowd leans the music" switches the crowd's lean
-off; the macros keep following the crowd either way.
-
-To let phones on the same wifi in, open `http://<this Mac's IP>:8080`.
+home), calls a drop and sets the Crowd amount.
 
 ## How votes are counted
 
-- Each tap nudges its axis by `0.06 / √(people voting in the last 30 s)`:
-  one person alone can move things, a crowd has to agree to travel far.
-- One tap per person per axis every 0.4 seconds; faster taps are ignored.
-- The underline on each button shows which way the room has pushed over the
-  last 8 seconds.
-
-A "person" is one open page, so reloading counts as a new voter. That is
-fine for a room; it is not abuse-proof for a public stream.
+- One vote per phone per second, on any button. A "phone" is one browser
+  (an id kept in its local storage).
+- "Voting" counts phones that voted in the last 60 seconds.
 
 ## Layout
 
 - `shared/axes.js`: the five axes and their CC numbers
-- `relay/`: web server, WebSocket relay and vote counting
+- `shared/buttons.js`: the five buttons and what each one steers
+- `relay/api.js`: the vote API (Redis on Vercel, memory on the laptop); `api/`: Vercel Functions; `relay/server.js`: the laptop server
 - `web/`: the audience page
 - `bridge/`: MIDI output, shaping and the artist panel
 - `FM-CrowdControl_V1_1 Project/`: the Live sets (samples are not in git)
