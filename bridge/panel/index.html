@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crowd Control: artist panel</title>
+<style>
+  :root { color-scheme: dark; --bg:#111316; --card:#1a1d22; --line:#2a2f37; --text:#e8eaed; --dim:#8b929c; --accent:#ffb347; --ok:#5fd38d; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, sans-serif; padding:20px; }
+  header { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; margin-bottom:16px; }
+  h1 { font-size:18px; margin:0; }
+  .pill { padding:3px 10px; border-radius:99px; background:var(--card); border:1px solid var(--line); color:var(--dim); }
+  .pill.ok { color:var(--ok); } .pill.bad { color:var(--bad); }
+  .bar { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:12px; }
+  .axis { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:10px; display:grid; grid-template-columns:210px 1fr; gap:10px 20px; align-items:center; }
+  .axis.frozen { border-color:var(--accent); }
+  .axis h2 { font-size:15px; margin:0; } .axis small { color:var(--dim); }
+  .meter { position:relative; height:22px; background:#0c0e10; border-radius:6px; overflow:hidden; }
+  .meter .range { position:absolute; top:0; bottom:0; background:#262b33; }
+  .meter .crowd { position:absolute; top:0; bottom:0; width:2px; background:var(--dim); }
+  .meter .out { position:absolute; top:3px; bottom:3px; width:6px; margin-left:-3px; border-radius:3px; background:var(--accent); }
+  .controls { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; }
+  label { display:flex; gap:8px; align-items:center; color:var(--dim); }
+  input[type=range] { width:120px; accent-color:var(--accent); }
+  output { color:var(--text); min-width:38px; font-variant-numeric:tabular-nums; }
+  button { background:#262b33; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 12px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--dim); }
+  button.on { background:var(--accent); color:#111; border-color:var(--accent); }
+  .legend { color:var(--dim); margin-top:14px; }
+  .send { visibility:hidden; } body.mapping .send { visibility:visible; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Crowd Control</h1>
+  <span id="conn" class="pill">relay…</span>
+  <span id="people" class="pill"></span>
+  <span id="midi" class="pill"></span>
+</header>
+
+<div class="bar">
+  <label>Glide <input id="glide" type="range" min="0" max="20" step="0.5"><output id="glideOut"></output></label>
+  <button id="mapping" title="Pauses normal output so you can map one axis at a time in Live">MIDI mapping mode</button>
+  <button id="reset" title="Returns every axis to the centre for everyone">Reset crowd to centre</button>
+</div>
+
+<div id="axes"></div>
+<p class="legend">Grey band: the range you allow. Thin line: where the crowd is. Orange: what Ableton is receiving.</p>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const post = (path, body) => fetch(path, { method: 'POST', body: JSON.stringify(body ?? {}) }).then((r) => r.json()).then(render);
+const pct = (v) => Math.round(v * 100) + '%';
+let built = false, dragging = false;
+
+function build(state) {
+  $('#axes').innerHTML = state.axes.map((a) => `
+    <section class="axis" data-id="${a.id}">
+      <div><h2>${a.name}</h2><small>${a.low} ↔ ${a.high} · CC ${a.cc}</small></div>
+      <div class="meter"><div class="range"></div><div class="crowd"></div><div class="out"></div></div>
+      <div class="controls">
+        <label>Influence <input data-k="influence" type="range" min="0" max="1" step="0.01"><output></output></label>
+        <label>Min <input data-k="min" type="range" min="0" max="1" step="0.01"><output></output></label>
+        <label>Max <input data-k="max" type="range" min="0" max="1" step="0.01"><output></output></label>
+        <button data-freeze>Freeze</button>
+        <button class="send" data-learn>Send CC ${a.cc} for mapping</button>
+      </div>
+    </section>`).join('');
+  document.addEventListener('pointerdown', (e) => { if (e.target.type === 'range') dragging = true; });
+  document.addEventListener('pointerup', () => { dragging = false; });
+  $('#axes').addEventListener('input', (e) => {
+    const id = e.target.closest('.axis').dataset.id;
+    e.target.nextElementSibling.textContent = pct(+e.target.value);
+    post('/axis', { id, [e.target.dataset.k]: +e.target.value });
+  });
+  $('#axes').addEventListener('click', (e) => {
+    const axis = e.target.closest('.axis');
+    if (!axis) return;
+    if ('freeze' in e.target.dataset) post('/axis', { id: axis.dataset.id, freeze: !axis.classList.contains('frozen') });
+    if ('learn' in e.target.dataset) post('/learn', { id: axis.dataset.id });
+  });
+  $('#glide').addEventListener('input', (e) => { $('#glideOut').textContent = e.target.value + ' s'; post('/glide', { seconds: +e.target.value }); });
+  $('#mapping').addEventListener('click', () => post('/mapping', { on: !document.body.classList.contains('mapping') }));
+  $('#reset').addEventListener('click', () => post('/reset'));
+  built = true;
+}
+
+function render(state) {
+  if (!built) build(state);
+  $('#conn').textContent = state.connected ? 'relay connected' : 'relay disconnected';
+  $('#conn').className = 'pill ' + (state.connected ? 'ok' : 'bad');
+  $('#people').textContent = `${state.people} connected · ${state.voting} voting`;
+  $('#midi').textContent = state.midi;
+  document.body.classList.toggle('mapping', state.mapping);
+  $('#mapping').classList.toggle('on', state.mapping);
+  if (!dragging) { $('#glide').value = state.glide; $('#glideOut').textContent = state.glide + ' s'; }
+  for (const a of state.axes) {
+    const el = $(`.axis[data-id="${a.id}"]`);
+    el.classList.toggle('frozen', a.freeze);
+    $('[data-freeze]', el).classList.toggle('on', a.freeze);
+    const lo = Math.min(a.min, a.max), hi = Math.max(a.min, a.max);
+    $('.range', el).style.cssText = `left:${lo * 100}%;width:${(hi - lo) * 100}%`;
+    $('.crowd', el).style.left = a.crowd * 100 + '%';
+    $('.out', el).style.left = a.out * 100 + '%';
+    if (!dragging) for (const input of el.querySelectorAll('input')) {
+      input.value = a[input.dataset.k];
+      input.nextElementSibling.textContent = pct(a[input.dataset.k]);
+    }
+  }
+}
+
+setInterval(() => fetch('/state').then((r) => r.json()).then(render).catch(() => {
+  $('#conn').textContent = 'bridge not running'; $('#conn').className = 'pill bad';
+}), 200);
+</script>
+</body>
+</html>
