@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 import { AXES, MIDI_CHANNEL } from '../shared/axes.js';
+import { DRUM_CHANNEL, muteCC, fillsCC } from '../shared/drums.js';
 import { Shaper, defaultSettings } from './shaper.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -20,8 +21,13 @@ const SETTINGS_FILE = path.join(HERE, '..', 'bridge-settings.json');
 const PORT_NAME = 'Crowd Control';
 const TICK_MS = 50;
 
+// `cc` sends on the crowd channel; `ccOn` sends on any channel (the drum
+// controls the Beatstep shares, see shared/drums.js).
 async function openMidi(dryRun) {
-  if (dryRun) return { cc: (n, v) => console.log(`ch ${MIDI_CHANNEL} CC ${n} = ${v}`), label: 'dry run (no MIDI)' };
+  if (dryRun) {
+    const ccOn = (ch, n, v) => console.log(`ch ${ch} CC ${n} = ${v}`);
+    return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, label: 'dry run (no MIDI)' };
+  }
   let midi;
   try {
     midi = await import('@julusian/midi');
@@ -30,8 +36,8 @@ async function openMidi(dryRun) {
   }
   const out = new midi.Output();
   out.openVirtualPort(PORT_NAME);
-  const status = 0xb0 | (MIDI_CHANNEL - 1);
-  return { cc: (n, v) => out.sendMessage([status, n, v]), label: `MIDI port "${PORT_NAME}", channel ${MIDI_CHANNEL}` };
+  const ccOn = (ch, n, v) => out.sendMessage([0xb0 | (ch - 1), n, v]);
+  return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, label: `MIDI port "${PORT_NAME}", channel ${MIDI_CHANNEL}` };
 }
 
 async function loadSettings() {
@@ -144,6 +150,13 @@ async function main() {
     },
     reset() {
       if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'reset' }));
+    },
+    // Drum lanes, on the Beatstep's own mappings: { part, lane, mute } and/or
+    // { part, lane, fills }. The Beatstep overrides whenever it is touched.
+    drum({ part, lane, mute, fills }) {
+      const m = typeof mute === 'boolean' ? muteCC(part, Number(lane), mute) : null;
+      const f = fills !== undefined ? fillsCC(part, Number(lane), Number(fills)) : null;
+      for (const c of [m, f]) if (c) midi.ccOn(DRUM_CHANNEL, c.cc, c.value);
     },
   };
 
