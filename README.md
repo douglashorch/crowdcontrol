@@ -99,10 +99,15 @@ Vercel; `.vercelignore` keeps the sets and samples out. Phones and the bridge
 use plain requests (phones ask for the state every 2 seconds, the bridge
 every second), so no connection has to stay open. Votes live in Upstash
 Redis from the Vercel Marketplace, which sets `KV_REST_API_URL` and
-`KV_REST_API_TOKEN`. Set `CROWD_KEY` on the Vercel project, then on the laptop:
+`KV_REST_API_TOKEN`. It is live at **https://shapethemusic.vercel.app** (Vercel project
+`crowdcontrol` on douglashorch's account, built from this branch). Without a
+Redis store it keeps the presses in memory, which works for one phone but not
+for a room: connect Upstash Redis before a real audience. The bridge's key is
+in `.crowd-key` (gitignored); the same value must be `CROWD_KEY` on the
+Vercel project. Start the bridge against Vercel with:
 
 ```sh
-RELAY_URL=https://your-project.vercel.app CROWD_KEY=the-same-key npm run bridge
+sh scripts/bridge-vercel.sh --hold-axes
 ```
 
 The bridge only makes outbound requests, so venue wifi or a phone hotspot
