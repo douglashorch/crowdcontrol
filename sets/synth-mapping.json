@@ -1,0 +1,366 @@
+{
+ "channel": 15,
+ "_about": "Polymath controls on Bass/Lead/Cine, mapped on the crowd channel so Claude can play them from the bridge (POST /synth). steps = an on/off or list control; min/max = the knob range a CC 0-127 covers.",
+ "mappings": [
+  {
+   "cc": 30,
+   "part": "bass",
+   "control": "seq1",
+   "track": "BASS SYNTH",
+   "param": "I - Out",
+   "steps": 2
+  },
+  {
+   "cc": 31,
+   "part": "bass",
+   "control": "seq2",
+   "track": "BASS SYNTH",
+   "param": "II - Out",
+   "steps": 2
+  },
+  {
+   "cc": 32,
+   "part": "bass",
+   "control": "seq3",
+   "track": "BASS SYNTH",
+   "param": "III - Out",
+   "steps": 2
+  },
+  {
+   "cc": 33,
+   "part": "bass",
+   "control": "seq4",
+   "track": "BASS SYNTH",
+   "param": "IV - Out",
+   "steps": 2
+  },
+  {
+   "cc": 34,
+   "part": "bass",
+   "control": "shift1",
+   "track": "BASS SYNTH",
+   "param": "I - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 35,
+   "part": "bass",
+   "control": "shift2",
+   "track": "BASS SYNTH",
+   "param": "II - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 36,
+   "part": "bass",
+   "control": "shift3",
+   "track": "BASS SYNTH",
+   "param": "III - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 37,
+   "part": "bass",
+   "control": "shift4",
+   "track": "BASS SYNTH",
+   "param": "IV - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 38,
+   "part": "bass",
+   "control": "clock",
+   "track": "BASS SYNTH",
+   "param": "Main - Clock Port 1",
+   "steps": 27
+  },
+  {
+   "cc": 39,
+   "part": "bass",
+   "control": "octave",
+   "track": "BASS SYNTH",
+   "param": "Main - All Offset",
+   "steps": 9
+  },
+  {
+   "cc": 40,
+   "part": "bass",
+   "control": "vary",
+   "track": "BASS SYNTH",
+   "param": "Main - Notes Deviate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 41,
+   "part": "bass",
+   "control": "density",
+   "track": "BASS SYNTH",
+   "param": "Main - All Trigger",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 42,
+   "part": "bass",
+   "control": "octjump",
+   "track": "BASS SYNTH",
+   "param": "Main - Octave Deviate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 43,
+   "part": "bass",
+   "control": "ratchet",
+   "track": "BASS SYNTH",
+   "param": "Main - Ratchets Deviate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 50,
+   "part": "lead",
+   "control": "seq1",
+   "track": "LEAD SYNTH",
+   "param": "I - Out",
+   "steps": 2
+  },
+  {
+   "cc": 51,
+   "part": "lead",
+   "control": "seq2",
+   "track": "LEAD SYNTH",
+   "param": "II - Out",
+   "steps": 2
+  },
+  {
+   "cc": 52,
+   "part": "lead",
+   "control": "seq3",
+   "track": "LEAD SYNTH",
+   "param": "III - Out",
+   "steps": 2
+  },
+  {
+   "cc": 53,
+   "part": "lead",
+   "control": "seq4",
+   "track": "LEAD SYNTH",
+   "param": "IV - Out",
+   "steps": 2
+  },
+  {
+   "cc": 54,
+   "part": "lead",
+   "control": "shift1",
+   "track": "LEAD SYNTH",
+   "param": "I - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 55,
+   "part": "lead",
+   "control": "shift2",
+   "track": "LEAD SYNTH",
+   "param": "II - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 56,
+   "part": "lead",
+   "control": "shift3",
+   "track": "LEAD SYNTH",
+   "param": "III - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 57,
+   "part": "lead",
+   "control": "shift4",
+   "track": "LEAD SYNTH",
+   "param": "IV - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 58,
+   "part": "lead",
+   "control": "clock",
+   "track": "LEAD SYNTH",
+   "param": "Main - Clock Port 1",
+   "steps": 27
+  },
+  {
+   "cc": 59,
+   "part": "lead",
+   "control": "octave",
+   "track": "LEAD SYNTH",
+   "param": "Main - All Offset",
+   "steps": 9
+  },
+  {
+   "cc": 60,
+   "part": "lead",
+   "control": "vary",
+   "track": "LEAD SYNTH",
+   "param": "Main - Notes Deviate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 61,
+   "part": "lead",
+   "control": "density",
+   "track": "LEAD SYNTH",
+   "param": "Main - All Trigger",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 62,
+   "part": "lead",
+   "control": "octjump",
+   "track": "LEAD SYNTH",
+   "param": "Main - Octave Deviate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 63,
+   "part": "lead",
+   "control": "ratchet",
+   "track": "LEAD SYNTH",
+   "param": "Main - Ratchets Deviate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 70,
+   "part": "cine",
+   "control": "seq1",
+   "track": "CINE SYNTH",
+   "param": "I - Out",
+   "steps": 2
+  },
+  {
+   "cc": 71,
+   "part": "cine",
+   "control": "seq2",
+   "track": "CINE SYNTH",
+   "param": "II - Out",
+   "steps": 2
+  },
+  {
+   "cc": 72,
+   "part": "cine",
+   "control": "seq3",
+   "track": "CINE SYNTH",
+   "param": "III - Out",
+   "steps": 2
+  },
+  {
+   "cc": 73,
+   "part": "cine",
+   "control": "seq4",
+   "track": "CINE SYNTH",
+   "param": "IV - Out",
+   "steps": 2
+  },
+  {
+   "cc": 74,
+   "part": "cine",
+   "control": "shift1",
+   "track": "CINE SYNTH",
+   "param": "I - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 75,
+   "part": "cine",
+   "control": "shift2",
+   "track": "CINE SYNTH",
+   "param": "II - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 76,
+   "part": "cine",
+   "control": "shift3",
+   "track": "CINE SYNTH",
+   "param": "III - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 77,
+   "part": "cine",
+   "control": "shift4",
+   "track": "CINE SYNTH",
+   "param": "IV - Notes Shift",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "cc": 78,
+   "part": "cine",
+   "control": "clock",
+   "track": "CINE SYNTH",
+   "param": "Main - Clock Port 1",
+   "steps": 27
+  },
+  {
+   "cc": 79,
+   "part": "cine",
+   "control": "octave",
+   "track": "CINE SYNTH",
+   "param": "Main - All Offset",
+   "steps": 9
+  },
+  {
+   "cc": 80,
+   "part": "cine",
+   "control": "vary",
+   "track": "CINE SYNTH",
+   "param": "Main - Notes Deviate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 81,
+   "part": "cine",
+   "control": "density",
+   "track": "CINE SYNTH",
+   "param": "Main - All Trigger",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 82,
+   "part": "cine",
+   "control": "octjump",
+   "track": "CINE SYNTH",
+   "param": "Main - Octave Deviate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "cc": 83,
+   "part": "cine",
+   "control": "ratchet",
+   "track": "CINE SYNTH",
+   "param": "Main - Ratchets Deviate",
+   "min": 0,
+   "max": 100
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "crowd-control",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Let an audience steer a live Ableton set from their phones",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "relay": "node relay/server.js",
+    "bridge": "node bridge/bridge.js",
+    "bridge:dry": "node bridge/bridge.js --dry-run",
+    "test": "node --test",
+    "sync": "sh scripts/sync.sh"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1"
+  },
+  "optionalDependencies": {
+    "@julusian/midi": "^3.6.1"
+  }
+}
