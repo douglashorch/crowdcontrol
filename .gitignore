@@ -13,3 +13,14 @@ bridge-settings.json
 .crowd-key
 .vercel
 bridge-home.json
+
+# the macro links read from the newest set (bridge/macro-sync.js)
+macro-map.json
+
+# Scaler 3 patterns read from his own install (tools/scaler_library.py): Plugin Boutique content, stays local
+sets/scaler-library.json
+sets/poly-bank.json
+sets/scaler-bank.json
+
+# Python bytecode
+__pycache__/

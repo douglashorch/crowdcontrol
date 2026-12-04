@@ -26,6 +26,15 @@ export class BarClock {
     return { tick, bar, beat: Math.floor(inBar / PPQN) + 1, pulse: inBar % PPQN, inBar };
   }
 
+  // Join a song that is already playing (the bridge started after Play):
+  // beats = Live's song time. The next pulse is counted from there.
+  join(beats) {
+    this.tick = Math.round(beats * PPQN);
+    this.playing = true;
+    this.pending = false;
+    this.onStart(this.position());
+  }
+
   handle(msg) {
     const status = msg[0];
     if (status === 0xf2) {

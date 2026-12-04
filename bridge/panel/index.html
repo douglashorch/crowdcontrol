@@ -85,10 +85,22 @@
   <div class="row">
     <button id="condStart">Start</button>
     <button id="condStop">Stop</button>
-    <input id="steerWords" placeholder="darker · lighter · fuller · calmer · more complex · simpler · no drums · breakdown · drop · home" autocomplete="off">
+    <input id="steerWords" placeholder="darker · lighter · fuller · calmer · more complex · simpler · no drums · breakdown · drop · home · techno · breakbeat · house · progressive · auto · key A minor · key now" autocomplete="off">
     <button id="condDrop" title="Breakdown with a snare roll at the next 8-bar line, then the drop">Drop</button>
     <button id="condStrip" title="At the next 8-bar line: no drums at all, only synths and bass">No drums</button>
+    <button id="condMelody" title="On: Claude writes the lead and cine melodies and the bass line live, bar by bar (MIDI notes: lead ch 13, cine ch 14, bass ch 11), and their Polymath sequencers rest. Off: Polymath plays them again.">Melody</button>
+    <button id="condBassLine" title="Ours: the bass follows the melody's chords (MIDI ch 11). Polymath: the bass Polymath plays as before.">Bass</button>
+    <button id="condNewMelody" title="A new theme from the next bar">New melody</button>
     <button id="condRestore" title="Stops the performer and puts back your own drum patterns and melodies (read from Live when it started)">Put my settings back</button>
+  </div>
+  <div class="row">
+    <span style="color:var(--dim)">Drums</span>
+    <button class="condStyle" data-style="techno" title="Four on the floor, clap on 2 and 4, offbeat open hat">Techno</button>
+    <button class="condStyle" data-style="breaks" title="Breakbeat kick, ghost snares, swung hats; percussion goes into odd time as complexity grows">Breaks</button>
+    <button class="condStyle" data-style="house" title="Hard four on the floor, clap, offbeat open hat, swung hats">House</button>
+    <button class="condStyle" data-style="progressive" title="Four on the floor, no swing, layers added one at a time, rolling percussion">Progressive</button>
+    <button class="condStyle" data-style="auto" title="Claude moves the style over the set: mostly techno, breaks in the middle, then house and progressive">Auto</button>
+    <span id="drumStatus" style="color:var(--dim)"></span>
   </div>
   <div class="row">
     <label title="How much the room's votes move the song. 100%: a room all pressing one button moves it one step every 8 bars. 25%: one step every 32 bars. 0: votes do nothing.">Crowd amount <input id="amount" type="range" min="0" max="1" step="0.05"><output id="amountOut"></output></label>
@@ -139,6 +151,10 @@ function build(state) {
   $('#condDrop').addEventListener('click', () => post('/steer', { words: 'drop' }));
   $('#condStrip').addEventListener('click', () => post('/steer', { words: 'no drums' }));
   $('#condRestore').addEventListener('click', () => post('/restore'));
+  $('#condMelody').addEventListener('click', () => post('/plan', { melody: !$('#condMelody').classList.contains('on') }));
+  $('#condBassLine').addEventListener('click', () => post('/plan', { bassLine: !$('#condBassLine').classList.contains('on') }));
+  $('#condNewMelody').addEventListener('click', () => post('/steer', { words: 'new melody' }));
+  document.querySelectorAll('.condStyle').forEach((b) => b.addEventListener('click', () => post('/plan', { style: b.dataset.style })));
   $('#amount').addEventListener('input', (e) => { $('#amountOut').textContent = pct(+e.target.value); post('/conductor', { amount: +e.target.value }); });
   $('#steerWords').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !e.target.value.trim()) return;
@@ -204,8 +220,17 @@ function renderConductor(c) {
   renderSong(m);
   const clockText = clock.source === 'none' ? 'no clock yet: press Play in Live' : `${clock.source} clock${clock.playing ? `, bar ${clock.bar}` : ', stopped'}`;
   const sign = (v) => (v > 0 ? '+' : '') + v;
-  $('#condStatus').textContent = `${c.running ? 'playing' : 'stopped'} · ${clockText} · tone ${sign(l.tone)} · energy ${sign(l.energy)} · complexity ${sign(l.complexity)}`;
+  $('#condStatus').textContent = `${c.running ? 'playing' : 'stopped'} · ${clockText} · tone ${sign(l.tone)} · energy ${sign(l.energy)} · complexity ${sign(l.complexity)} · key ${c.melody?.key ?? '?'}${c.melody?.keyNext ? ` → ${c.melody.keyNext} at the next 4-bar line` : ''}`;
   $('#condStart').classList.toggle('on', c.running);
+  $('#condMelody').classList.toggle('on', !!c.melody?.on);
+  $('#condMelody').textContent = c.melody?.on ? 'Melody: on' : 'Melody: off';
+  $('#condBassLine').classList.toggle('on', !!c.melody?.bassLine);
+  $('#condBassLine').textContent = c.melody?.bassLine ? 'Bass: follows melody' : 'Bass: Polymath';
+  const d = c.drums;
+  if (d) {
+    document.querySelectorAll('.condStyle').forEach((b) => b.classList.toggle('on', b.dataset.style === 'auto' ? d.auto : b.dataset.style === d.style));
+    $('#drumStatus').textContent = `${d.style}${d.next ? ` → ${d.next} at the next 4-bar line` : ''}`;
+  }
   if (!dragging) { $('#amount').value = c.amount; $('#amountOut').textContent = pct(c.amount); }
   const votes = Object.entries(c.votes).map(([k, v]) => `${k} ${v}`).join(', ') || 'none yet';
   const pressure = Object.entries(c.pressure).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(', ') || 'none';

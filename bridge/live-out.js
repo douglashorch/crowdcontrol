@@ -26,8 +26,34 @@ export function liveOut({ log = console.log, homeFile }) {
     return tracks[name];
   }
 
+  // Live's tempo: the drummer sets a program's tempo; 'home' puts back the
+  // tempo Live had before the first change.
+  let tempoHome = null;
+  async function tempo(value) {
+    try {
+      if (value === 'home') {
+        if (tempoHome !== null) {
+          osc.send('/live/song/set/tempo', [f(tempoHome)]);
+          log(`[live] tempo back to ${tempoHome}`);
+        }
+        tempoHome = null;
+        return;
+      }
+      if (tempoHome === null) {
+        const now = await osc.ask('/live/song/get/tempo');
+        tempoHome = Number(now?.[0]);
+        if (!Number.isFinite(tempoHome)) tempoHome = null;
+      }
+      osc.send('/live/song/set/tempo', [f(Number(value))]);
+      log(`[live] tempo ${value}${tempoHome !== null ? ` (was ${tempoHome})` : ''}`);
+    } catch (err) {
+      log(`[live] tempo: ${err.message}`);
+    }
+  }
+
   // Moves made in the same moment go out as one setmany per device.
   function move(key, value) {
+    if (key === 'tempo') return tempo(value);
     const loc = locate(key, value);
     if (!loc) return log(`[live] unknown key ${key}`);
     const path = loc.path ?? String(loc.device ?? 0);
@@ -58,9 +84,9 @@ export function liveOut({ log = console.log, homeFile }) {
   }
 
   // Every performer key's raw value, as Live has it now.
-  async function readAll() {
+  async function readAll(only = () => true) {
     const groups = new Map(); // "track|path" -> { track, path, keys: [[key, index]] }
-    for (const key of allKeys()) {
+    for (const key of allKeys().filter(only)) {
       const loc = locate(key, 0);
       const path = loc.path ?? String(loc.device ?? 0);
       const id = `${loc.track}|${path}`;
@@ -94,7 +120,9 @@ export function liveOut({ log = console.log, homeFile }) {
         clock: [1, 2, 3, 4].map((l) => v(`clock.${p}.${l}`)),
         fills: [1, 2, 3, 4].map((l) => v(`fills.${p}.${l}`)),
         swing: raw[`swing.${p}`] ?? 0,
+        pitch: [1, 2, 3, 4].map((l) => (raw[`pitch.${p}.${l}`] === undefined ? null : v(`pitch.${p}.${l}`))),
       };
+      if (home.drums[p].pitch.includes(null)) delete home.drums[p].pitch; // the performer falls back to its defaults
     }
     for (const s of SYNTH_PARTS) {
       home.synths[s] = [1, 2, 3, 4].map((q) => ({
@@ -114,6 +142,15 @@ export function liveOut({ log = console.log, homeFile }) {
   async function snapshot({ fresh = false } = {}) {
     let raw = null;
     if (!fresh) raw = await readFile(homeFile, 'utf8').then(JSON.parse).catch(() => null);
+    // controls the performer did not touch when the file was saved: read them
+    // now (they are still his) and add them, so restore() puts them back too
+    const missing = raw ? allKeys().filter((k) => !(k in raw)) : [];
+    if (missing.length) {
+      const now = await readAll();
+      for (const k of missing) if (k in now) raw[k] = now[k];
+      await writeFile(homeFile, JSON.stringify(raw, null, 1));
+      log(`[live] added ${missing.length} controls to your saved settings in ${homeFile}`);
+    }
     if (!raw) {
       raw = await readAll();
       await writeFile(homeFile, JSON.stringify(raw, null, 1));
@@ -140,7 +177,14 @@ export function liveOut({ log = console.log, homeFile }) {
     log(`[live] put your settings back (${Object.keys(raw).length} controls)`);
   }
 
-  return { move, snapshot, restore, readAll };
+  // The drums as they are now (a Selfie preset he recalled), as musical
+  // values: { 'fills.kick.1': 3, 'mute.snare.2': true, ... }.
+  async function readDrums() {
+    const raw = await readAll((k) => !k.startsWith('poly.'));
+    return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, fromRaw(k, v)]));
+  }
+
+  return { move, snapshot, restore, readAll, readDrums, ask: osc.ask, askMany: osc.askMany, send: osc.send, trackIndex };
 }
 
 export { TRACKS };

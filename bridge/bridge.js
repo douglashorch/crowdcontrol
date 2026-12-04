@@ -10,6 +10,7 @@
 //   PANEL_PORT  artist panel port (default 4747, localhost only)
 //   --dry-run   print CCs instead of opening a MIDI port
 //   --hold-axes start with the crowd axes paused; drum commands still go out
+//   --no-macro-sync  do not move macros to match their knobs after a Selfie recall
 //
 // The conductor (conductor/) plays the set in bars. It follows Live's MIDI
 // clock on the virtual input "Crowd Control Clock" (Live: Preferences > Link,
@@ -29,10 +30,18 @@ import { SoftClock } from '../conductor/softclock.js';
 import { Conductor } from '../conductor/conductor.js';
 import { Shaper, defaultSettings } from './shaper.js';
 import { liveOut } from './live-out.js';
+import { startTouchOsc, saveVerdict } from './touchosc.js';
+import { knobsFromLive } from '../conductor/drummer.js';
+import { startMacroSync } from './macro-sync.js';
+import { polyWrite, loadBank, crowdMelody } from './polywrite.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const VERDICT_FILE = path.join(HERE, '..', 'lab-verdicts.jsonl'); // his keep / kill on the drum lab ideas
 const SETTINGS_FILE = path.join(HERE, '..', 'bridge-settings.json');
 const HOME_FILE = path.join(HERE, '..', 'bridge-home.json'); // his own settings, read from Live before the performer plays
+const SET_DIR = path.join(HERE, '..', 'FM-CrowdControl_V1_1 Project'); // his saved sets: the macro links are read from the newest
+const MACRO_MAP_FILE = path.join(HERE, '..', 'macro-map.json'); // those links, kept so a restart need not read the set again
+const POLY_BANK_FILE = path.join(HERE, '..', 'sets', 'poly-bank.json'); // Scaler phrases for the Polymath player (tools/poly_bank.py)
 const PORT_NAME = 'Crowd Control';
 const CLOCK_PORT_NAME = 'Crowd Control Clock';
 const TICK_MS = 50;
@@ -43,7 +52,8 @@ const POLL_MS = 1000;
 async function openMidi(dryRun) {
   if (dryRun) {
     const ccOn = (ch, n, v) => console.log(`ch ${ch} CC ${n} = ${v}`);
-    return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, onClock: () => {}, label: 'dry run (no MIDI)' };
+    const note = (ch, n, v) => v && console.log(`ch ${ch} note ${n} vel ${v}`);
+    return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, note, onClock: () => {}, label: 'dry run (no MIDI)' };
   }
   let midi;
   try {
@@ -54,12 +64,14 @@ async function openMidi(dryRun) {
   const out = new midi.Output();
   out.openVirtualPort(PORT_NAME);
   const ccOn = (ch, n, v) => out.sendMessage([0xb0 | (ch - 1), n, v]);
+  // The melody player's notes (lead ch 13, cine ch 14, bass ch 11). Velocity 0 = note off.
+  const note = (ch, n, v) => out.sendMessage(v ? [0x90 | (ch - 1), n, v] : [0x80 | (ch - 1), n, 0]);
   // Live sends its clock here when Sync is on for this port.
   const clockIn = new midi.Input();
   clockIn.ignoreTypes(true, false, true);
   clockIn.openVirtualPort(CLOCK_PORT_NAME);
   const onClock = (fn) => clockIn.on('message', (_dt, msg) => fn(msg));
-  return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, onClock, label: `MIDI port "${PORT_NAME}", channel ${MIDI_CHANNEL}` };
+  return { cc: (n, v) => ccOn(MIDI_CHANNEL, n, v), ccOn, note, onClock, label: `MIDI port "${PORT_NAME}", channel ${MIDI_CHANNEL} (melody notes: lead 13, cine 14, bass 11)` };
 }
 
 async function loadSettings() {
@@ -105,13 +117,67 @@ async function main() {
 
   // --- conductor: plays the set; its moves reach Live over OSC ---
   const live = liveOut({ homeFile: HOME_FILE });
+  const grids = polyWrite({ dryRun, log: (line) => console.log(line) });
+  const melodyDevice = crowdMelody({ dryRun, log: (line) => console.log(line) });
   const conductor = new Conductor({
     log: (line) => console.log(`[conductor] ${line}`),
     send: (m) => {
       if (m.type === 'live') live.move(m.key, m.value);
+      else if (m.type === 'note') midi.note(m.ch, m.note, m.vel);
+      else if (m.type === 'allNotesOff') midi.ccOn(m.ch, 123, 0);
+      else if (m.type === 'grid') grids.grid(m.part, m.seq, m.cells);
+      else if (m.type === 'melody') melodyDevice.write(m);
     },
   });
+  conductor.poly.bank = loadBank(POLY_BANK_FILE);
+  conductor.scaler.bank = loadBank(path.join(HERE, '..', 'sets', 'scaler-bank.json')); // tools/scaler_bank.py
+  {
+    // leads he kept ("keep lead"), saved next to the set so they come back next time
+    const KEPT = path.join(HERE, '..', 'sets', 'kept-leads.json');
+    conductor.scaler.kept = loadBank(KEPT)?.kept ?? [];
+    conductor.scaler.store = { save: (kept) => writeFile(KEPT, JSON.stringify({ about: 'leads kept with "keep lead"; "lead N" brings one back', kept }, null, 1)).catch((e) => console.log('[lead] could not save kept leads: ' + e.message)) };
+  }
+  console.log(conductor.poly.ready ? '[poly] phrase bank loaded: Polymath player ready (POST /poly {"on":true})' : '[poly] no phrase bank: run python3 tools/poly_bank.py');
   if (typeof settings.crowdAmount === 'number') conductor.amount = settings.crowdAmount;
+
+  // --- the set's key: read Live's global key (root + scale) about once a
+  // second, so the melody, cine and bass follow every key change. Reading
+  // only: nothing is changed in Live.
+  if (!process.argv.includes('--no-key')) {
+    let asking = false;
+    let heard = false;
+    setInterval(async () => {
+      if (asking) return;
+      asking = true;
+      try {
+        const root = await live.ask('/live/song/get/root_note', [], 800);
+        const scale = root && (await live.ask('/live/song/get/scale_name', [], 800));
+        if (root && scale) {
+          if (!heard) console.log(`[key] reading Live's key: ${root[0]} ${scale[0]}`);
+          heard = true;
+          conductor.liveKey(root[0], scale[0]);
+        }
+      } finally {
+        asking = false;
+      }
+    }, 1000).unref();
+  }
+
+  // --- Live's launch quantization (the transport bar's menu): groove pads
+  // wait for it, like clips. Read about once a second; reading only.
+  {
+    let asking = false;
+    setInterval(async () => {
+      if (asking) return;
+      asking = true;
+      try {
+        const q = await live.ask('/live/song/get/clip_trigger_quantization', [], 800);
+        if (q) conductor.setQuantization(q[0]);
+      } finally {
+        asking = false;
+      }
+    }, 1000).unref();
+  }
 
   // --- relay: send where the song is, take the votes ---
   let polling = false;
@@ -214,16 +280,34 @@ async function main() {
   const clock = new BarClock({
     onTick: (pos) => conductor.onTick(pos),
     onStart: (pos) => console.log(`[clock] start at bar ${pos.bar}`),
-    onStop: (pos) => console.log(`[clock] stop at bar ${pos.bar}`),
+    onStop: (pos) => {
+      conductor.allOff(); // no melody note left hanging when Live stops
+      console.log(`[clock] stop at bar ${pos.bar}`);
+    },
   });
   const softClock = new SoftClock(clock);
   let liveClockSeen = false;
+  let joining = false;
   const clockState = () => ({ ...clock.position(), playing: clock.playing, source: liveClockSeen ? 'Live' : softClock.running ? 'stand-in' : 'none' });
   midi.onClock((msg) => {
     if (!liveClockSeen) {
       liveClockSeen = true;
       if (softClock.running) softClock.stop();
       console.log(`[clock] Live's clock is arriving on "${CLOCK_PORT_NAME}"`);
+    }
+    // Pulses but no Start seen: Live was already playing when the bridge
+    // started. Ask Live where the song is and join there.
+    if (msg[0] === 0xf8 && !clock.playing && !joining) {
+      joining = true;
+      live
+        .ask('/live/song/get/current_song_time')
+        .then((a) => {
+          if (a && !clock.playing) {
+            clock.join(Number(a[0]));
+            console.log(`[clock] joined Live already playing, at bar ${clock.position().bar}`);
+          }
+        })
+        .finally(() => setTimeout(() => (joining = false), 2000));
     }
     clock.handle(msg);
   });
@@ -264,17 +348,50 @@ async function main() {
         .catch((err) => console.log(`[live] could not read your settings: ${err.message}`));
     },
     steer({ words }) {
-      if (typeof words === 'string' && words.trim()) conductor.steer(words);
+      if (typeof words === 'string' && words.trim()) return saveVerdict(VERDICT_FILE, conductor.steer(words).verdict);
+    },
+    // "Yours": read the drums as they are now (a Selfie preset he recalled)
+    // and let the drummer evolve them.
+    async yours() {
+      // read now (what Selfie just recalled); start at Live's next launch point
+      const v = await live.readDrums();
+      conductor.queueLaunch(() => conductor.performer.startYours(knobsFromLive(v)), 'Yours');
+      console.log('[conductor] groove: Yours (read the four Chronology devices)');
     },
     plan(fields) {
       conductor.plan(fields ?? {});
     },
+    // Move one control now: { key: 'poly.lead.1.off1', value: 50 } (keys: shared/live.js).
+    set({ key, value } = {}) {
+      if (typeof key === 'string') live.move(key, value);
+    },
+    // The Polymath player: { on: true|false } and/or { renew: true } (new ideas next bar).
+    poly({ on, renew } = {}) {
+      if (typeof on === 'boolean') conductor.usePoly(on);
+      if (renew) conductor.poly.renew();
+    },
   });
+
+  // --- macro sync: after a Selfie recall, move each macro to where its
+  // knobs now are, so Push shows the truth (bridge/macro-sync.js). Paused
+  // while the conductor plays: it writes those macros itself.
+  const macros = process.argv.includes('--no-macro-sync')
+    ? null
+    : startMacroSync({ live, projectDir: SET_DIR, cacheFile: MACRO_MAP_FILE, paused: () => conductor.state().running });
+  Object.assign(actions, {
+    // { on: true|false }: switch the macro sync on or off
+    macroSync({ on } = {}) {
+      macros?.toggle(typeof on === 'boolean' ? on : undefined);
+    },
+  });
+
+  // --- TouchOSC (the Drum Lab page on the iPad) ---
+  startTouchOsc({ conductor, actions, verdictFile: VERDICT_FILE });
 
   http
     .createServer(async (req, res) => {
       if (req.method === 'GET' && req.url === '/conductor') {
-        const body = { ...conductor.state(), clock: clockState() };
+        const body = { ...conductor.state(), clock: clockState(), macroSync: macros?.state() ?? null };
         res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
       } else if (req.method === 'GET' && req.url === '/state') {
         res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(state()));
@@ -288,6 +405,14 @@ async function main() {
       }
     })
     .listen(panelPort, '127.0.0.1');
+
+  // Quitting the bridge: end any melody note still sounding first.
+  for (const sig of ['SIGINT', 'SIGTERM']) {
+    process.on(sig, () => {
+      conductor.allOff();
+      setTimeout(() => process.exit(0), 50);
+    });
+  }
 
   console.log(`Output: ${midi.label}`);
   console.log(`Artist panel: http://localhost:${panelPort}`);

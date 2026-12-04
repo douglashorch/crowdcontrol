@@ -39,17 +39,17 @@ test('the clock counts bars and beats from Live pulses', () => {
 
 test('every move is a real control in the set', () => {
   const known = new Set(allKeys());
-  const { sent } = play(300, { seed: 3 });
+  const { sent: all } = play(300, { seed: 3 });
+  const sent = all.filter((m) => m.type === 'live'); // the rest are melody notes (test/melody.test.js)
   assert.ok(sent.length > 300);
   for (const m of sent) {
-    assert.equal(m.type, 'live');
     assert.ok(known.has(m.key), m.key);
     assert.ok(locate(m.key, m.value), m.key);
   }
 });
 
 test('moves go out just before the bar line, only what changed', () => {
-  const { sent } = play(40);
+  const sent = play(40).sent.filter((m) => m.type === 'live');
   const later = sent.filter((m) => m.bar > 1);
   assert.ok(later.length > 0);
   for (const m of later) assert.equal(m.inBar, 92, 'four pulses before the downbeat');
@@ -139,4 +139,27 @@ test('the panel sees where the song is', () => {
   assert.equal(m.section, 'intro');
   assert.equal(m.of, 16);
   assert.ok(Number.isInteger(m.complexity));
+});
+
+test('snare lane 1 rolls only before a drop (else it is the backbeat or a fill), and the drop releases it', async () => {
+  const { Performer } = await import('../conductor/performer.js');
+  const { laneGrid, laneSteps } = await import('../shared/chronology.js');
+  const p = new Performer({ rng: seeded(21) });
+  p.steer('drop');
+  let inRoll = 0;
+  let outside = 0;
+  let dropBar1 = null;
+  for (let b = 0; b < 200; b++) {
+    const r = p.bar();
+    const rolling = /roll \d\/4/.test(r.note);
+    const t = r.target;
+    const g = laneGrid({ steps: laneSteps('snare', 1, t['steps.snare']), fills: t['fills.snare.1'], shift: t['shift.snare.1'], clock: t['clock.snare.1'] }, t['main.snare'] === '1/32' ? 32 : 16);
+    if (t['hub.snare.1']) rolling ? inRoll++ : g === '....x.......x...' || /fill/.test(r.note) || outside++;
+    if (r.section === 'drop' && r.k === 0 && dropBar1 === null) dropBar1 = r.target;
+  }
+  assert.ok(inRoll > 0, 'no roll heard');
+  assert.equal(outside, 0, 'the roll lane played outside a roll');
+  assert.ok(dropBar1, 'no drop');
+  for (let l = 1; l <= 4; l++) assert.equal(dropBar1[`hub.snare.${l}`], false);
+  assert.equal(dropBar1['hub.kick.1'], true);
 });
