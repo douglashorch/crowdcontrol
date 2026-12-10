@@ -44,6 +44,15 @@ and project info are gitignored.
 - The user is the only one who can hear the result. Make one audible change
   per version and say what to listen for.
 
+## The Host device
+
+`devices/Crowd Control Host.amxd` (built by `tools/build_host.py`) runs the
+bridge, and in Local mode the relay, from inside Live via node.script
+(`devices/host/crowd-host.js`, CommonJS for Max's Node). Services run as
+children through `devices/host/run.mjs` on the Mac's Node 20+, and end when
+the device does. The device holds an absolute path to the script: rebuild
+it if the repo moves.
+
 ## Sync
 
 `scripts/install-autosync.sh` installs a launchd job that runs

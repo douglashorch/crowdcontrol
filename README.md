@@ -84,6 +84,33 @@ npm run bridge     # terminal 2: MIDI port "Crowd Control" + panel on http://loc
 `npm run bridge:dry` prints the controller values instead of opening a MIDI
 port, for testing without Live.
 
+## Run it from inside Live: Crowd Control Host
+
+`devices/Crowd Control Host.amxd` starts everything from inside Live, with
+no Terminal. Drop it on any track (it passes the sound through untouched;
+the master track is a good home) and click **On**.
+
+- **On** starts the bridge (votes in, the conductor's drums and melodies
+  out) and, in Local mode, the phone page server. **Off**, deleting the
+  device or closing the set stops them. The switch is saved with the set,
+  so a set saved On starts Crowd Control when it opens.
+- **Online | Local**: Online = phones use https://shapethemusic.vercel.app
+  (needs `.crowd-key`, as for `scripts/bridge-vercel.sh`). Local = phones
+  use this laptop on the same wifi (the status line shows the address).
+- Lamps: **Bridge** running, **Votes** reaching the vote server, **Relay**
+  (the laptop's phone server, Local only). The status line shows how many
+  phones are voting.
+- **Conductor** starts or stops the drums and melodies; **Crowd** is the
+  Crowd amount; the five bars show where the room has each mood.
+- **Panel** and **Phones** open the artist panel and the phone page.
+
+One time: `npm install` in the repo, and Node 20+ on the Mac
+(`brew install node`); the device uses that Node because the MIDI library
+is built for it. If the bridge is already running in Terminal, the device
+uses that one instead of starting a second. Build or rebuild the device
+with `python3 tools/build_host.py` (it points the device at this repo's
+`devices/host/crowd-host.js`; pass `--repo PATH` if the repo moves).
+
 ## The artist panel
 
 - **Influence**: how far the crowd can push an axis away from centre.
