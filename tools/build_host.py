@@ -21,6 +21,11 @@ The face:
 - The five bars: where the crowd has the five moods right now (Colour,
   Energy, Complexity, Space, Texture), middle = centre.
 - Panel / Phones: open the artist panel or the phone page in the browser.
+- Macros 1-8 (works on any set): press Map, then click any knob in Live.
+  The Macro knob now drives it (automatable, shows on Push), and its Mood
+  (Colour, Energy, Complexity, Space, Texture) lets the crowd nudge it, up
+  to half its travel from where your hand put it. Min / Max limit the range
+  (Min above Max = upside down). x clears. Logic: devices/host/mapper.js.
 
 The work happens in devices/host/crowd-host.js (node.script, Max's Node),
 which starts the services on the Mac's own Node: see that file.
@@ -30,6 +35,9 @@ import json, os, shutil, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAME = 'Crowd Control Host'
 OUT = os.path.join(HERE, '..', 'devices', f'{NAME}.amxd')
+MAPPER = os.path.join(HERE, '..', 'devices', 'host', 'mapper.js')
+MACROS = 8
+MOODS = ['Hand only', 'Colour', 'Energy', 'Complexity', 'Space', 'Texture']
 LIBRARY = os.path.expanduser(f'~/Music/Ableton/User Library/Crowd Control/{NAME}.amxd')
 
 boxes, lines, params = [], [], {}
@@ -164,13 +172,94 @@ def build(script):
     wire('set_running', 0, 'conductor')
 
 
+def macros():
+    """Eight macros, right of the status block: Map, label, knob, now, Mood, Min/Max."""
+    box('mapper', maxclass='v8.codebox', ni=1, no=4, rect=(20, 480, 380, 200), code=open(MAPPER).read(),
+        filename='none', fontname='<Monospaced>', fontsize=10.0, saved_object_attributes={'parameter_enable': 0})
+    # load: the stored targets come out first, then init
+    obj('thisdev', 'live.thisdevice', 1, 3, 420, 480)
+    obj('defer_init', 'deferlow', 1, 1, 420, 510)
+    msg('m_init', 'init', 420, 540)
+    wire('thisdev', 0, 'defer_init')
+    wire('defer_init', 0, 'm_init')
+    wire('m_init', 0, 'mapper')
+    # the crowd's five moods, from the script
+    obj('p_axes', 'prepend axes', 1, 1, 340, 450)
+    wire('route', 4, 'p_axes')
+    wire('p_axes', 0, 'mapper')
+    nums = ' '.join(str(k) for k in range(1, MACROS + 1))
+    for o, name in ((0, 'remote'), (1, 'label'), (2, 'store'), (3, 'now')):
+        obj(f'r_{name}', f'route {nums}', 1, MACROS + 1, 20 + 240 * o, 700)
+        wire('mapper', o, f'r_{name}')
+    for k in range(1, MACROS + 1):
+        x = 370 + 62 * (k - 1)  # presentation column
+        px = 20 + 120 * (k - 1)  # patching column
+        param(f'map{k}', 'live.text', f'Map {k}', f'Map {k}', (px, 760, 40, 16), (x, 4, 44, 16),
+              {'parameter_type': 2, 'parameter_enum': ['off', 'on'], 'parameter_mmax': 1, 'parameter_invisible': 2,
+               'parameter_info': f'Macro {k}: press, then click any knob in Live to drive it.'}, text='Map', mode=0)
+        param(f'clr{k}', 'live.text', f'Clear {k}', f'Clear {k}', (px + 44, 760, 16, 16), (x + 46, 4, 14, 16),
+              {'parameter_type': 2, 'parameter_enum': ['off', 'on'], 'parameter_mmax': 1, 'parameter_invisible': 2,
+               'parameter_info': f'Macro {k}: let go of its parameter.'}, text='x', mode=0)
+        for b, word in ((f'map{k}', 'map'), (f'clr{k}', 'clear')):
+            obj(f's_{b}', 'sel 1', 2, 2, px, 790 if word == 'map' else 820)
+            msg(f'm_{b}', f'{word} {k}', px + 40, 790 if word == 'map' else 820)
+            wire(b, 0, f's_{b}')
+            wire(f's_{b}', 0, f'm_{b}')
+            wire(f'm_{b}', 0, 'mapper')
+        box(f'lbl{k}', maxclass='comment', ni=1, no=0, rect=(px, 850, 110, 30), prect=(x, 22, 60, 28),
+            text='not mapped', fontsize=8.0, linecount=3)
+        obj(f'set_lbl{k}', 'prepend set', 1, 1, px, 890)
+        wire('r_label', k - 1, f'set_lbl{k}')
+        wire(f'set_lbl{k}', 0, f'lbl{k}')
+        param(f'macro{k}', 'live.dial', f'Macro {k}', f'Macro {k}', (px, 920, 41, 48), (x + 8, 50, 44, 48),
+              {'parameter_type': 0, 'parameter_mmin': 0.0, 'parameter_mmax': 100.0, 'parameter_unitstyle': 5,
+               'parameter_initial': [0.0], 'parameter_initial_enable': 1,
+               'parameter_info': f'Macro {k}: your hand on its parameter. The crowd nudges from here.'})
+        obj(f'p_dial{k}', f'prepend dial {k}', 1, 1, px, 975)
+        wire(f'macro{k}', 0, f'p_dial{k}')
+        wire(f'p_dial{k}', 0, 'mapper')
+        box(f'now{k}', maxclass='slider', ni=1, no=1, rect=(px, 1005, 100, 8), prect=(x + 2, 100, 56, 5),
+            size=101, ignoreclick=1, orientation=1, knobcolor=[0.36, 0.85, 0.42, 1.0])
+        wire('r_now', k - 1, f'now{k}')
+        param(f'mood{k}', 'live.menu', f'Mood {k}', f'Mood {k}', (px, 1020, 60, 15), (x, 108, 60, 15),
+              {'parameter_type': 2, 'parameter_enum': MOODS, 'parameter_initial': [0.0], 'parameter_initial_enable': 1,
+               'parameter_info': f'Macro {k}: which crowd mood nudges it (Hand only = the crowd leaves it alone).'}, no=3)
+        obj(f'p_mood{k}', f'prepend mood {k}', 1, 1, px, 1045)
+        wire(f'mood{k}', 0, f'p_mood{k}')
+        wire(f'p_mood{k}', 0, 'mapper')
+        for j, (word, init, px2) in enumerate((('lo', 0.0, x), ('hi', 100.0, x + 31))):
+            long = f'Macro {k} {"Min" if word == "lo" else "Max"}'
+            param(f'{word}{k}', 'live.numbox', long, f'{"Min" if word == "lo" else "Max"} {k}',
+                  (px + 50 * j, 1075, 44, 15), (px2, 128, 29, 15),
+                  {'parameter_type': 1, 'parameter_mmin': 0, 'parameter_mmax': 100, 'parameter_unitstyle': 5,
+                   'parameter_initial': [init], 'parameter_initial_enable': 1,
+                   'parameter_info': f'Macro {k}: {"bottom" if word == "lo" else "top"} of the parameter\'s range it covers (Min above Max = upside down).'})
+            obj(f'p_{word}{k}', f'prepend {word} {k}', 1, 1, px + 50 * j, 1100)
+            wire(f'{word}{k}', 0, f'p_{word}{k}')
+            wire(f'p_{word}{k}', 0, 'mapper')
+        # the target, saved with the set (hidden)
+        param(f'tgt{k}', 'live.numbox', f'Macro {k} Target', f'Target {k}', (px, 1130, 60, 15), None,
+              {'parameter_type': 1, 'parameter_mmin': 0, 'parameter_mmax': 2000000000, 'parameter_initial': [0.0],
+               'parameter_initial_enable': 1, 'parameter_invisible': 1})
+        obj(f'p_tgt{k}', f'prepend stored {k}', 1, 1, px, 1155)
+        wire(f'tgt{k}', 0, f'p_tgt{k}')
+        wire(f'p_tgt{k}', 0, 'mapper')
+        obj(f'set_tgt{k}', 'prepend set', 1, 1, px, 1180)
+        wire('r_store', k - 1, f'set_tgt{k}')
+        wire(f'set_tgt{k}', 0, f'tgt{k}')
+        # the parameter it drives
+        obj(f'remote{k}', 'live.remote~', 1, 0, px, 1210)
+        wire('r_remote', k - 1, f'remote{k}')
+
+
 def patcher(script):
     build(script)
+    macros()
     return {'patcher': {
         'fileversion': 1,
         'appversion': {'major': 9, 'minor': 1, 'revision': 5, 'architecture': 'x64', 'modernui': 1},
         'classnamespace': 'box', 'rect': [80, 80, 1000, 600], 'openinpresentation': 1,
-        'devicewidth': 364.0,
+        'devicewidth': 370.0 + 62 * MACROS,
         'title': NAME, 'boxes': boxes, 'lines': lines,
         'parameters': {**params, 'parameterbanks': {}, 'inherited_shortname': 1},
     }}

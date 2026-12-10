@@ -50,7 +50,10 @@ and project info are gitignored.
 bridge, and in Local mode the relay, from inside Live via node.script
 (`devices/host/crowd-host.js`, CommonJS for Max's Node). Services run as
 children through `devices/host/run.mjs` on the Mac's Node 20+, and end when
-the device does. The device holds an absolute path to the script: rebuild
+the device does. Its eight set-agnostic macros (Map any parameter, Mood
+for the crowd, Min/Max) live in `devices/host/mapper.js`, embedded as a
+v8.codebox at build time and tested in `test/mapper.test.js`; edit that file
+and rebuild. The device holds an absolute path to the script: rebuild
 it if the repo moves.
 
 ## Sync

@@ -212,6 +212,7 @@ function stop() {
   say('lamp', 'online', 0);
   say('voting', 0);
   say('running', 0);
+  say('axes', 64, 64, 64, 64, 64); // the crowd lets go: macros sit where your hand put them
   status('off');
 }
 

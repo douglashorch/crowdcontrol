@@ -104,6 +104,33 @@ the master track is a good home) and click **On**.
   Crowd amount; the five bars show where the room has each mood.
 - **Panel** and **Phones** open the artist panel and the phone page.
 
+### Macros 1–8: works on any set
+
+Eight macro knobs on the Host drive any parameter in any set, with no MIDI
+mapping:
+
+1. Press **Map** on a macro (its label says "click a knob in Live ...").
+2. Click any knob, slider or switch in Live: a synth's filter, a send, a
+   rack macro, a drum device. The label shows `Track > Device > Parameter`
+   and that parameter now follows the macro (it shows as remote-controlled
+   in Live; no automation or undo steps are written).
+3. Turn the **Macro** knob by hand, automate it or put it on Push.
+4. Pick its **Mood** (Colour, Energy, Complexity, Space, Texture) to let the
+   crowd nudge it: a mood all the way up or down moves the macro up to half
+   its travel from where your hand put it, gliding. **Hand only** keeps the
+   crowd off it. The thin bar shows where the parameter sits now.
+5. **Min / Max** set the part of the parameter's range the macro covers;
+   Min above Max turns it upside down. **x** lets go of the parameter.
+
+Targets are saved with the set. If one was deleted since, its label says
+"lost: press Map again". Press Map twice to cancel. A parameter can belong
+to one macro only. When the Host is Off, the crowd lets go and each macro
+sits where your hand put it.
+
+On the FlowMaster set the moods also arrive as MIDI CC on channel 15 for
+the 21 macros mapped in the set; don't map a Host macro to one of those
+too, or the two will fight.
+
 One time: `npm install` in the repo, and Node 20+ on the Mac
 (`brew install node`); the device uses that Node because the MIDI library
 is built for it. If the bridge is already running in Terminal, the device
