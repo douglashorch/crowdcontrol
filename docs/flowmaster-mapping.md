@@ -50,10 +50,7 @@ current value where they can. Where a macro sits at 0 today, the centre (the
 | **Colour** CC 20 | Bass | M7 Auto Filter | 58 | 40–88 | 64 |
 | | Lead | M7 Auto Filter | 75 | 24–104 | 64 |
 | | Cine | M7 Auto Filter | 76 | 24–104 | 64 |
-| | Drums group | M7 Filter | 64 | 34–94 | 64 |
-| **Energy** CC 21 | Drums group | M4 Drum Bus | 55 | 20–90 | 55 |
-| | Drums group | M6 OTT | 30 | 0–60 | 30 |
-| | Bass | M3 Movement | 82 | 52–112 | 82 |
+| **Energy** CC 21 | Bass | M3 Movement | 82 | 52–112 | 82 |
 | | Lead | M3 Movement | 74 | 44–104 | 74 |
 | | Cine | M3 Movement | 54 | 24–84 | 54 |
 | **Complexity** CC 22 | Bass | M2 Deviate | 62 | 32–92 | 62 |
@@ -63,17 +60,34 @@ current value where they can. Where a macro sits at 0 today, the centre (the
 | | Cine | M6 Rate | 45 | 15–75 | 45 |
 | **Space** CC 23 | Lead | M8 Delay + Reverb | 38 | 8–68 | 38 |
 | | Cine | M8 Delay + Reverb | 40 | 10–70 | 40 |
-| | Drums group | M8 Delay | 0 | 0–30 | 15 |
 | **Texture** CC 24 | Bass | M4 Saturation | 32 | 2–62 | 32 |
 | | Lead | M4 Saturation | 62 | 32–92 | 62 |
 | | Cine | M4 Saturation | 63 | 33–93 | 63 |
-| | Drums group | M5 Roar | 23 | 0–46 | 23 |
 
 The Auto Filter macros drive Live's DJ filter, which is neutral at 64: down
 is a low-pass (darker), up a high-pass (lighter). That makes Colour's centre
 "no filter", so Lead and Cine lose the slight high-pass they have today.
 
 Bass is left out of Space on purpose: wet low end smears on a club system.
+
+## The drums: the crowd's own effects (V1_9 on)
+
+Macros 1–8 of the DRUMS rack are the artist's alone: the crowd no longer
+moves Filter, Drum Bus, Roar, OTT or Delay. The crowd has macros 9–16, each on
+its own "Crowd ..." device after his chain, before the rack's Limiter
+(`tools/drum_crowd_fx.py`). Bipolar macros rest at 64, where they do nothing;
+one-sided macros rest at 0 (off) and the crowd's steps raise them.
+
+| Macro | Category (phone) | CC | Device: what it moves | Rest |
+|---|---|---|---|---|
+| M9 Crowd Tone | Tone | 20 | EQ Three: high band −8 dB … +4 dB | 64 = flat |
+| M10 Crowd Filter | Tone | 20 | Auto Filter DJ: low-pass … off … high-pass | 64 = off |
+| M11 Crowd Punch | Intensity | 21 | Drum Buss transients: softer … sharper hits | 64 = as is |
+| M12 Crowd Glue | Intensity | 21 | Glue Compressor: threshold 0 … −20 dB, makeup 0 … +6 dB | 0 = off |
+| M13 Crowd Drive | Grit | 24 | Drum Buss drive + crunch 0 … 50 % | 0 = clean |
+| M14 Crowd Repeat | Motion | 22 | Beat Repeat chance 0 … 50 % (mixed in) | 0 = off |
+| M15 Crowd Room | Space | 23 | Reverb dry/wet 0 … 30 %, decay 0.9 … 4 s | 0 = dry |
+| M16 Crowd Width | Space | 23 | Utility width 20 % … 180 % (bass kept mono) | 64 = as is |
 
 ## Things to check by ear
 
