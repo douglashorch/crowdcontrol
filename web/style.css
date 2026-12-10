@@ -18,23 +18,24 @@ footer { color: var(--dim); font-size: 13px; text-align: center; margin-top: 16p
 
 #moved { min-height: 1.4em; margin: 8px 4px; color: var(--dim); font-size: 14px; }
 
-/* Five mood rows. Each row is one colour: the middle is the colour itself,
-   minus is a darker shade of it, plus a brighter shade. No borders, no lines. */
+/* Five categories. Each has its own colour: the name sits above two buttons side
+   by side; the "less" button is a darker shade of the colour, the "more" button a
+   brighter one. No borders, no lines. */
 main { flex: 1; display: flex; flex-direction: column; gap: var(--gap); }
 main.idle { opacity: 0.45; filter: saturate(0.6); }
-.pair { flex: 1; min-height: 72px; display: grid; grid-template-columns: 1fr 1.6fr 1fr; border-radius: 20px; overflow: hidden;
-  background: var(--hue); box-shadow: 0 10px 24px -14px var(--hue); }
+.pair { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 92px; }
 .pair[data-axis=colour]     { --hue: #e8a93a; }
 .pair[data-axis=energy]     { --hue: #e5544a; }
-.pair[data-axis=complexity] { --hue: #3f8fe8; }
 .pair[data-axis=space]      { --hue: #8a62e6; }
+.pair[data-axis=complexity] { --hue: #3f8fe8; }
 .pair[data-axis=texture]    { --hue: #2fb889; }
-.name { display: grid; place-items: center; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+.name { padding-left: 4px; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hue); }
+.row { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-button { position: relative; overflow: hidden; border: 0; margin: 0; padding: 0; font: inherit; color: #fff; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: filter 0.15s; }
-button.minus { background: color-mix(in srgb, var(--hue) 62%, #000); }
-button.plus  { background: color-mix(in srgb, var(--hue) 72%, #fff); }
-.sign { position: relative; font-size: 38px; font-weight: 500; line-height: 1; }
+button { position: relative; overflow: hidden; border: 0; margin: 0; padding: 0 8px; min-height: 64px; border-radius: 18px; font: inherit; color: #fff; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: filter 0.15s; }
+button.less { background: color-mix(in srgb, var(--hue) 55%, #000); color: rgba(255, 255, 255, 0.92); }
+button.more { background: color-mix(in srgb, var(--hue) 80%, #fff); box-shadow: 0 10px 24px -14px var(--hue); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.word { position: relative; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
 /* how close this button is to a nudge: a soft glow rising from the bottom */
 .fill { position: absolute; inset: 0; background: linear-gradient(to top, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)); transform-origin: bottom; transform: scaleY(0); transition: transform 0.6s; }
 button:active { filter: brightness(1.15); }
