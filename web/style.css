@@ -10,7 +10,8 @@
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, sans-serif; }
 body { min-height: 100dvh; display: flex; flex-direction: column; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
 
-header { margin-bottom: 14px; }
+header { margin-bottom: 14px; text-align: center; }
+#intro { margin: 2px 0 6px; font-size: 15px; }
 h1 { font-size: 26px; font-weight: 800; margin: 0 0 2px; letter-spacing: -0.02em; }
 #status { margin: 0; color: var(--dim); font-size: 14px; }
 #status.offline { color: #ff8a8a; }
