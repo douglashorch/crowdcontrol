@@ -29,15 +29,52 @@ $('buttons').innerHTML = PAIRS.map((p) => `
     </div>
   </section>`).join('');
 
-$('buttons').addEventListener('click', (e) => {
-  const button = e.target.closest('button');
-  if (!button) return;
+// One press = one vote. Hold a button and it glows and keeps voting, one vote
+// a little over a second apart (the relay counts one vote per phone per second,
+// relay/api.js VOTE_GAP_MS), so holding counts as much as tapping fast.
+const REPEAT_MS = 1100;
+const HOLD_MS = 350; // how long a press lasts before it counts as a hold
+
+function vote(button) {
   fetch('api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ voter, button: button.dataset.id }) }).catch(() => {});
   button.classList.remove('tapped');
   void button.offsetWidth; // restart the animation
   button.classList.add('tapped');
   navigator.vibrate?.(8);
+}
+
+let held = null; // { button, pointerId, timers }
+function release() {
+  if (!held) return;
+  clearTimeout(held.start);
+  clearInterval(held.repeat);
+  held.button.classList.remove('held');
+  held = null;
+}
+
+$('buttons').addEventListener('pointerdown', (e) => {
+  const button = e.target.closest('button');
+  if (!button || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  release();
+  vote(button);
+  held = { button, pointerId: e.pointerId };
+  held.start = setTimeout(() => {
+    button.classList.add('held');
+    held.repeat = setInterval(() => vote(button), REPEAT_MS);
+  }, HOLD_MS);
 });
+for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+  $('buttons').addEventListener(type, (e) => { if (held && e.pointerId === held.pointerId && (type !== 'pointerleave' || e.target === held.button)) release(); });
+}
+window.addEventListener('blur', release);
+document.addEventListener('visibilitychange', release);
+// The keyboard still works: Enter or Space on a button is one vote.
+$('buttons').addEventListener('click', (e) => {
+  const button = e.target.closest('button');
+  if (button && e.detail === 0) vote(button);
+});
+// A long press must not open the phone's text menu, look-up or search.
+$('buttons').addEventListener('contextmenu', (e) => e.preventDefault());
 
 function render({ music: m, voting }) {
   $('status').className = '';
