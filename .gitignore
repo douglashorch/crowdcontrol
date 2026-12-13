@@ -2,3 +2,25 @@ node_modules/
 bridge-settings.json
 .DS_Store
 *.log
+
+# Ableton project folder: track only the sets, not samples, backups or
+# project info. The repo is meant to be cloned into the CrowdControl folder
+# that contains this project.
+/FM-CrowdControl_V1_1 Project/*
+!/FM-CrowdControl_V1_1 Project/*.als
+
+# the bridge's key for the Vercel relay
+.crowd-key
+.vercel
+bridge-home.json
+
+# the macro links read from the newest set (bridge/macro-sync.js)
+macro-map.json
+
+# Scaler 3 patterns read from his own install (tools/scaler_library.py): Plugin Boutique content, stays local
+sets/scaler-library.json
+sets/poly-bank.json
+sets/scaler-bank.json
+
+# Python bytecode
+__pycache__/
