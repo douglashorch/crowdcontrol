@@ -25,11 +25,13 @@ const readJson = async (req) => {
 
 // Only the fields the phones show, so nothing else can be pushed to them.
 export function pickMusic(m = {}) {
-  if (!m.running) return { running: false };
+  if (!m.running && !m.open) return { running: false };
   const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const section = ['intro', 'build', 'peak', 'groove', 'break', 'drop'].includes(m.section) ? m.section : null;
   const pressure = Object.fromEntries(BUTTON_IDS.map((id) => [id, Math.max(0, Math.min(1, n(m.pressure?.[id]) ?? 0))]));
-  return { running: true, section, bar: n(m.bar), of: n(m.of), dropIn: n(m.dropIn), pressure, moved: BUTTON_IDS.includes(m.moved) ? m.moved : null };
+  const moved = BUTTON_IDS.includes(m.moved) ? m.moved : null;
+  if (!m.running) return { running: false, open: true, pressure, moved };
+  return { running: true, section, bar: n(m.bar), of: n(m.of), dropIn: n(m.dropIn), pressure, moved };
 }
 
 export function makeApi(store, { key = '', requireKey = false } = {}) {

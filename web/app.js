@@ -77,10 +77,11 @@ $('buttons').addEventListener('click', (e) => {
 $('buttons').addEventListener('contextmenu', (e) => e.preventDefault());
 
 function render({ music: m, voting }) {
+  const open = m.running || m.open; // open: the artist plays, and the votes still move the effects
   $('status').className = '';
-  $('status').textContent = !m.running ? 'The music is not being steered right now.' : voting <= 1 ? 'Your votes steer the music.' : `${voting} people voting`;
-  $('buttons').classList.toggle('idle', !m.running);
-  if (!m.running) {
+  $('status').textContent = !open ? 'The music is not being steered right now.' : voting <= 1 ? 'Your votes steer the music.' : `${voting} people voting`;
+  $('buttons').classList.toggle('idle', !open);
+  if (!open) {
     $('moved').textContent = '';
     return;
   }
