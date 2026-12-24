@@ -1,0 +1,6 @@
+{
+  "name": "crowd-control-host",
+  "private": true,
+  "type": "commonjs",
+  "description": "The script inside Crowd Control Host.amxd (node.script). CommonJS so Max's Node can require max-api."
+}

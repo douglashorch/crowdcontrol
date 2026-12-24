@@ -1,0 +1,468 @@
+{
+  "about": "The crowd's macros: each track has a Crowd FX rack (docs/crowd-fx.md) and the bridge turns that rack's OWN front macros, wherever the rack sits (at the end of the track or inside his main rack): DRUMS 1-8, every other track 1-7. No macro of the rack around it is used or touched (his ruling 2026-12-23: he removed those outer macros). The bridge turns each macro to home (default 64 = his sound) moved by the room's mood (mood = tone | intensity | space | motion | grit; no mood = only the moves turn it). reach (default 1) = how far the room can move it from home, 1 = all the way to 0 or 127. invert: true turns one upside down. The moves (conductor/band.js) pull Tone, Space, Sweep and Kick during a Build, Drop, Breakdown or Fill. His hand wins: a macro he turns is his for 8 still bars, then the room moves it from where he left it ('crowd fx home' forgets that). The bridge never touches any macro not listed here. Read again every 20 s: edit, no restart needed.",
+  "tracks": [
+    {
+      "track": "DRUMS",
+      "device": "Crowd FX",
+      "note": "The rack Crowd FX inside DRUM Group Rack V1, after his Chorus and before the Limiter: its own macros 1-8. One-sided macros rest at 0 (= clean) and move only one way; invert turns the 'down' button into the one that moves it. reach 1.667: the room's 3 steps (0.5 +/- 0.3) take a macro all the way (his ask 2026-12-10: 'make it fast'); the Stutter stops at 60 %.",
+      "macros": [
+        {
+          "macro": 1,
+          "name": "Colour Filter",
+          "mood": "tone",
+          "home": 64,
+          "does": "Darker = low-pass closing with the top EQ down; Lighter = high-pass opening with the top EQ up; 64 = clean. The moves sweep it too.",
+          "reach": 1.667
+        },
+        {
+          "macro": 2,
+          "name": "Energy Calm",
+          "mood": "intensity",
+          "home": 0,
+          "invert": true,
+          "does": "Calmer only: an Ensemble chorus up to 50 % wet and softer hits (Drum Buss transients). No level drop (his rule 2026-12-10).",
+          "reach": 1.667
+        },
+        {
+          "macro": 3,
+          "name": "Texture Smooth",
+          "mood": "grit",
+          "home": 0,
+          "invert": true,
+          "does": "Smoother only: Drum Buss damping rolls the top down to 2.5 kHz.",
+          "reach": 1.667
+        },
+        {
+          "macro": 4,
+          "name": "Energy Push",
+          "mood": "intensity",
+          "home": 0,
+          "does": "More intense only: a 1/4-note tremolo pump up to 60 % and the Drum Buss Boom (50 Hz) up to 70 %. The Glue and low EQ ranges are locked at 0 dB.",
+          "reach": 1.667
+        },
+        {
+          "macro": 5,
+          "name": "Texture Grit",
+          "mood": "grit",
+          "home": 0,
+          "does": "Grittier only: drive and crunch up to 80 %, a 6-bit bitcrusher up to 70 %.",
+          "reach": 1.667
+        },
+        {
+          "macro": 6,
+          "name": "Complexity Stutter",
+          "mood": "motion",
+          "home": 0,
+          "reach": 1.0,
+          "does": "Busier only: Beat Repeat chance up to 60 % from the room (3 steps) (the moves fire it harder). Busier also swings the drums (drummer.js)."
+        },
+        {
+          "macro": 7,
+          "name": "Space Room",
+          "mood": "space",
+          "home": 0,
+          "does": "Vaster only: reverb up to 50 % with an 8 s tail, plus a dotted-1/8 echo up to 45 %.",
+          "reach": 1.667
+        },
+        {
+          "macro": 8,
+          "name": "Space Throw",
+          "mood": "space",
+          "home": 0,
+          "does": "Vaster only: a 3/16 ping-pong delay up to 40 % wet, feedback 35 to 75 %, bouncing the drums left and right. The Utility's width is locked at 100 % (batch 3, 2026-12-10).",
+          "reach": 1.667
+        }
+      ]
+    },
+    {
+      "track": "LOW",
+      "device": "Crowd FX",
+      "note": "The rack Crowd FX inside BASS Rack V1.3: its own macros 1-7. Its Energy Push is the Glue Compressor pumped by the kick (a sidechain), not the tremolo of Crowd FX Synth.",
+      "macros": [
+        {
+          "macro": 1,
+          "name": "Colour Filter",
+          "mood": "tone",
+          "home": 64,
+          "reach": 1.667,
+          "does": "Darker: the DJ filter's low-pass closes to the sub; Lighter: its high-pass thins the bass. 64 = clean. (Crowd FX in BASS Rack V1.3, built 2026-12-11)"
+        },
+        {
+          "macro": 2,
+          "name": "Energy Calm",
+          "mood": "intensity",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Calmer only: Chorus-Ensemble up to 40 % wet, above 197 Hz (the sub stays dry)."
+        },
+        {
+          "macro": 3,
+          "name": "Energy Push",
+          "mood": "intensity",
+          "home": 0,
+          "reach": 1.667,
+          "does": "More intense only: the Glue Compressor pumps from the KICK (threshold down)."
+        },
+        {
+          "macro": 4,
+          "name": "Texture Grit",
+          "mood": "grit",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Grittier only: Roar up to 70 % wet with drive."
+        },
+        {
+          "macro": 5,
+          "name": "Texture Smooth",
+          "mood": "grit",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Smoother only: EQ Eight high shelf down, a rounder top."
+        },
+        {
+          "macro": 6,
+          "name": "Complexity Motion",
+          "mood": "motion",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Busier only: the Auto Filter's 1/16 LFO wobble."
+        },
+        {
+          "macro": 7,
+          "name": "Space Echo",
+          "mood": "space",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Vaster only: Echo 3/16 ping-pong above 199 Hz, up to 30 % wet. The sub stays mono (Utility Bass Mono 120 Hz)."
+        }
+      ]
+    },
+    {
+      "track": "BASS SYNTH",
+      "device": "Crowd FX",
+      "note": "The rack \"Crowd FX Synth\" (User Library > Crowd Control, tools/build_crowdfx.py), dragged to the end of the track. Its macros 1-7. Every effect but the filter is off while its macro is at 0.",
+      "macros": [
+        {
+          "macro": 1,
+          "name": "Colour Filter",
+          "mood": "tone",
+          "home": 64,
+          "reach": 1.667,
+          "does": "Darker: the DJ filter's low-pass closes the part nearly out; Lighter: its high-pass thins it. 64 = clean."
+        },
+        {
+          "macro": 2,
+          "name": "Energy Calm",
+          "mood": "intensity",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Calmer only: Chorus-Ensemble up to 40 % wet, above 197 Hz."
+        },
+        {
+          "macro": 3,
+          "name": "Energy Push",
+          "mood": "intensity",
+          "home": 0,
+          "reach": 1.667,
+          "does": "More intense only: a 1/4-note tremolo pump up to 60 % (no sidechain to set)."
+        },
+        {
+          "macro": 4,
+          "name": "Texture Grit",
+          "mood": "grit",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Grittier only: Roar up to 70 % wet with drive."
+        },
+        {
+          "macro": 5,
+          "name": "Texture Smooth",
+          "mood": "grit",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Smoother only: EQ Eight high shelf down, a rounder top."
+        },
+        {
+          "macro": 6,
+          "name": "Complexity Motion",
+          "mood": "motion",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Busier only: the Auto Filter's 1/16 LFO wobble."
+        },
+        {
+          "macro": 7,
+          "name": "Space Echo",
+          "mood": "space",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Vaster only: Echo 3/16 ping-pong above 199 Hz, up to 30 % wet."
+        }
+      ]
+    },
+    {
+      "track": "SAWWAVE",
+      "device": "Crowd FX",
+      "note": "The rack Crowd FX Synth inside LEAD SYNTH Rack V1.2: its own macros 1-7, Energy Calm too.",
+      "macros": [
+        {
+          "macro": 1,
+          "name": "Colour Filter",
+          "mood": "tone",
+          "home": 64,
+          "reach": 1.667,
+          "does": "Darker: the DJ filter's low-pass closes the part nearly out; Lighter: its high-pass thins it. 64 = clean."
+        },
+        {
+          "macro": 2,
+          "name": "Energy Calm",
+          "mood": "intensity",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Calmer only: Chorus-Ensemble up to 40 % wet, above 197 Hz."
+        },
+        {
+          "macro": 3,
+          "name": "Energy Push",
+          "mood": "intensity",
+          "home": 0,
+          "reach": 1.667,
+          "does": "More intense only: a 1/4-note tremolo pump up to 60 % (no sidechain to set)."
+        },
+        {
+          "macro": 4,
+          "name": "Texture Grit",
+          "mood": "grit",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Grittier only: Roar up to 70 % wet with drive."
+        },
+        {
+          "macro": 5,
+          "name": "Texture Smooth",
+          "mood": "grit",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Smoother only: EQ Eight high shelf down, a rounder top."
+        },
+        {
+          "macro": 6,
+          "name": "Complexity Motion",
+          "mood": "motion",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Busier only: the Auto Filter's 1/16 LFO wobble."
+        },
+        {
+          "macro": 7,
+          "name": "Space Echo",
+          "mood": "space",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Vaster only: Echo 3/16 ping-pong above 199 Hz, up to 30 % wet."
+        }
+      ]
+    },
+    {
+      "track": "ACID SYNTH",
+      "device": "Crowd FX",
+      "note": "The rack \"Crowd FX Synth\" (User Library > Crowd Control, tools/build_crowdfx.py), dragged to the end of the track. Its macros 1-7. Every effect but the filter is off while its macro is at 0.",
+      "macros": [
+        {
+          "macro": 1,
+          "name": "Colour Filter",
+          "mood": "tone",
+          "home": 64,
+          "reach": 1.667,
+          "does": "Darker: the DJ filter's low-pass closes the part nearly out; Lighter: its high-pass thins it. 64 = clean."
+        },
+        {
+          "macro": 2,
+          "name": "Energy Calm",
+          "mood": "intensity",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Calmer only: Chorus-Ensemble up to 40 % wet, above 197 Hz."
+        },
+        {
+          "macro": 3,
+          "name": "Energy Push",
+          "mood": "intensity",
+          "home": 0,
+          "reach": 1.667,
+          "does": "More intense only: a 1/4-note tremolo pump up to 60 % (no sidechain to set)."
+        },
+        {
+          "macro": 4,
+          "name": "Texture Grit",
+          "mood": "grit",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Grittier only: Roar up to 70 % wet with drive."
+        },
+        {
+          "macro": 5,
+          "name": "Texture Smooth",
+          "mood": "grit",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Smoother only: EQ Eight high shelf down, a rounder top."
+        },
+        {
+          "macro": 6,
+          "name": "Complexity Motion",
+          "mood": "motion",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Busier only: the Auto Filter's 1/16 LFO wobble."
+        },
+        {
+          "macro": 7,
+          "name": "Space Echo",
+          "mood": "space",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Vaster only: Echo 3/16 ping-pong above 199 Hz, up to 30 % wet."
+        }
+      ]
+    },
+    {
+      "track": "KEYS",
+      "device": "Crowd FX",
+      "note": "The rack \"Crowd FX Synth\" (User Library > Crowd Control, tools/build_crowdfx.py), dragged to the end of the track. Its macros 1-7. Every effect but the filter is off while its macro is at 0.",
+      "macros": [
+        {
+          "macro": 1,
+          "name": "Colour Filter",
+          "mood": "tone",
+          "home": 64,
+          "reach": 1.667,
+          "does": "Darker: the DJ filter's low-pass closes the part nearly out; Lighter: its high-pass thins it. 64 = clean."
+        },
+        {
+          "macro": 2,
+          "name": "Energy Calm",
+          "mood": "intensity",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Calmer only: Chorus-Ensemble up to 40 % wet, above 197 Hz."
+        },
+        {
+          "macro": 3,
+          "name": "Energy Push",
+          "mood": "intensity",
+          "home": 0,
+          "reach": 1.667,
+          "does": "More intense only: a 1/4-note tremolo pump up to 60 % (no sidechain to set)."
+        },
+        {
+          "macro": 4,
+          "name": "Texture Grit",
+          "mood": "grit",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Grittier only: Roar up to 70 % wet with drive."
+        },
+        {
+          "macro": 5,
+          "name": "Texture Smooth",
+          "mood": "grit",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Smoother only: EQ Eight high shelf down, a rounder top."
+        },
+        {
+          "macro": 6,
+          "name": "Complexity Motion",
+          "mood": "motion",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Busier only: the Auto Filter's 1/16 LFO wobble."
+        },
+        {
+          "macro": 7,
+          "name": "Space Echo",
+          "mood": "space",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Vaster only: Echo 3/16 ping-pong above 199 Hz, up to 30 % wet."
+        }
+      ]
+    },
+    {
+      "track": "CINEMATICS",
+      "device": "Crowd FX",
+      "note": "The rack \"Crowd FX Synth\" (User Library > Crowd Control, tools/build_crowdfx.py), dragged to the end of the track. Its macros 1-7. Every effect but the filter is off while its macro is at 0. On the GROUP track, so PADS, AMBIENCE and CINEMATICS move together (2026-12-23). The group is the first track of that name.",
+      "macros": [
+        {
+          "macro": 1,
+          "name": "Colour Filter",
+          "mood": "tone",
+          "home": 64,
+          "reach": 1.667,
+          "does": "Darker: the DJ filter's low-pass closes the part nearly out; Lighter: its high-pass thins it. 64 = clean."
+        },
+        {
+          "macro": 2,
+          "name": "Energy Calm",
+          "mood": "intensity",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Calmer only: Chorus-Ensemble up to 40 % wet, above 197 Hz."
+        },
+        {
+          "macro": 3,
+          "name": "Energy Push",
+          "mood": "intensity",
+          "home": 0,
+          "reach": 1.667,
+          "does": "More intense only: a 1/4-note tremolo pump up to 60 % (no sidechain to set)."
+        },
+        {
+          "macro": 4,
+          "name": "Texture Grit",
+          "mood": "grit",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Grittier only: Roar up to 70 % wet with drive."
+        },
+        {
+          "macro": 5,
+          "name": "Texture Smooth",
+          "mood": "grit",
+          "home": 0,
+          "invert": true,
+          "reach": 1.667,
+          "does": "Smoother only: EQ Eight high shelf down, a rounder top."
+        },
+        {
+          "macro": 6,
+          "name": "Complexity Motion",
+          "mood": "motion",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Busier only: the Auto Filter's 1/16 LFO wobble."
+        },
+        {
+          "macro": 7,
+          "name": "Space Echo",
+          "mood": "space",
+          "home": 0,
+          "reach": 1.667,
+          "does": "Vaster only: Echo 3/16 ping-pong above 199 Hz, up to 30 % wet."
+        }
+      ]
+    }
+  ]
+}

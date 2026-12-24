@@ -1,0 +1,1984 @@
+# Set inventory: FM-V4_PLAY_V2.als (saved 2026-12-10 10:34)
+# Generated read-only from the saved set (tools: scratch inventory.py). Every track, device, rack macro (name = saved value -> what it is mapped to) and chain. Re-generate after big set changes.
+
+== Midi 'PRESETS'
+  {Selfie.amxd}
+  {SelfiePlayer.amxd}
+  {djay Keyfinder.amxd}
+  {Crowd Control Host.amxd}
+== Midi 'CHRONOLOGY'
+  DRM CHRONO V2.2 <MidiEffectGroupDevice>
+     M1 'Trig  Kick' = 127  -> KIK V3 <MidiEffectGroupDevice> m8 Macro 8
+     M2 'Trig Snare' = 108  -> SNARE V3 <MidiEffectGroupDevice> m8 Macro 8
+     M3 'Trig Cymbals' = 108  -> CYMBALS V3 <MidiEffectGroupDevice> m8 Macro 8
+     M4 'Trig  Perc' = 83  -> PERCUSSION V3 <MidiEffectGroupDevice> m8 Macro 8
+     M5 'Macro 5' = 0  -> KIK V3 <MidiEffectGroupDevice> m7 Shift Kick
+     M6 'Macro 6' = 0  -> SNARE V3 <MidiEffectGroupDevice> m7 Shift Snare
+     M7 'Macro 7' = 0  -> CYMBALS V3 <MidiEffectGroupDevice> m7 Shift Cymbals
+     M8 'Macro 8' = 0  -> PERCUSSION V3 <MidiEffectGroupDevice> m7 Shift Perc
+     M9 'Steps Kick' = 127  -> KIK V3 <MidiEffectGroupDevice> m5 Steps
+     M10 'Steps Snare' = 127  -> SNARE V3 <MidiEffectGroupDevice> m5 Steps
+     M11 'Steps Cymbals' = 127  -> CYMBALS V3 <MidiEffectGroupDevice> m5 Steps
+     M12 'Steps Perc' = 127  -> PERCUSSION V3 <MidiEffectGroupDevice> m5 Steps
+     M13 'Macro 13' = 7  -> KIK V3 <MidiEffectGroupDevice> m6 Macro 6
+     M14 'Macro 14' = 7  -> SNARE V3 <MidiEffectGroupDevice> m6 Macro 6
+     M15 'Macro 15' = 7  -> CYMBALS V3 <MidiEffectGroupDevice> m6 Macro 6
+     M16 'Macro 16' = 64  -> PERCUSSION V3 <MidiEffectGroupDevice> m6 Macro 6
+     chain 'KIK V3 | SNARE V3 | CYMBALS V3 | PERCUSSION V3':
+        KIK V3 <MidiEffectGroupDevice>
+           M1 'Pitch 1' = 0  -> {Chronology.amxd}: Timeable
+           M2 'Pitch 2' = 0  -> {Chronology.amxd}: Timeable
+           M3 'Pitch 3' = 0  -> {Chronology.amxd}: Timeable
+           M4 'Pitch 4' = 0  -> {Chronology.amxd}: Timeable
+           M5 'Steps' = 127  -> {Chronology.amxd}: Timeable
+           M6 'Macro 6' = 0  -> {Chronology.amxd}: Timeable
+           M7 'Shift Kick' = 0  -> {Chronology.amxd}: Timeable
+           M8 'Macro 8' = 127  -> {Chronology.amxd}: Timeable
+           M9 'Macro 9' = 93  -> {Chronology.amxd}: Timeable
+           M10 'Macro 10' = 119  -> {Chronology.amxd}: Timeable
+           M11 'Macro 11' = 76  -> {Chronology.amxd}: Timeable
+           M12 'Macro 12' = 119  -> {Chronology.amxd}: Timeable
+           M13 'Macro 13' = 54  -> {Chronology.amxd}: Timeable
+           M14 'Macro 14' = 0  -> {Chronology.amxd}: Timeable
+           M15 'Macro 15' = 0  -> {Chronology.amxd}: Timeable
+           M16 'Macro 16' = 0  -> {Chronology.amxd}: Timeable
+           chain 'KIK':
+              {Chronology.amxd}
+        SNARE V3 <MidiEffectGroupDevice>
+           M1 'Pitch 1' = 109  -> {Chronology.amxd}: Timeable
+           M2 'Pitch 2' = 4  -> {Chronology.amxd}: Timeable
+           M3 'Pitch 3' = 97  -> {Chronology.amxd}: Timeable
+           M4 'Pitch 4' = 36  -> {Chronology.amxd}: Timeable
+           M5 'Steps' = 127  -> {Chronology.amxd}: Timeable
+           M6 'Macro 6' = 0  -> {Chronology.amxd}: Timeable
+           M7 'Shift Snare' = 56  -> {Chronology.amxd}: Timeable
+           M8 'Macro 8' = 127  -> {Chronology.amxd}: Timeable
+           M9 'Macro 9' = 102  -> {Chronology.amxd}: Timeable
+           M10 'Macro 10' = 127  -> {Chronology.amxd}: Timeable
+           M11 'Macro 11' = 51  -> {Chronology.amxd}: Timeable
+           M12 'Macro 12' = 102  -> {Chronology.amxd}: Timeable
+           M13 'Macro 13' = 54  -> {Chronology.amxd}: Timeable
+           M14 'Macro 14' = 36  -> {Chronology.amxd}: Timeable
+           M15 'Macro 15' = 0  -> {Chronology.amxd}: Timeable
+           M16 'Macro 16' = 54  -> {Chronology.amxd}: Timeable
+           chain 'SNARE':
+              {Chronology.amxd}
+        CYMBALS V3 <MidiEffectGroupDevice>
+           M1 'Pitch 1' = 27  -> {Chronology.amxd}: Timeable
+           M2 'Pitch 2' = 25  -> {Chronology.amxd}: Timeable
+           M3 'Pitch 3' = 21  -> {Chronology.amxd}: Timeable
+           M4 'Pitch 4' = 11  -> {Chronology.amxd}: Timeable
+           M5 'Steps' = 127  -> {Chronology.amxd}: Timeable
+           M6 'Macro 6' = 0  -> {Chronology.amxd}: Timeable
+           M7 'Shift Cymbals' = 56  -> {Chronology.amxd}: Timeable
+           M8 'Macro 8' = 127  -> {Chronology.amxd}: Timeable
+           M9 'Macro 9' = 119  -> {Chronology.amxd}: Timeable
+           M10 'Macro 10' = 119  -> {Chronology.amxd}: Timeable
+           M11 'Macro 11' = 127  -> {Chronology.amxd}: Timeable
+           M12 'Macro 12' = 119  -> {Chronology.amxd}: Timeable
+           M13 'Macro 13' = 18  -> {Chronology.amxd}: Timeable
+           M14 'Macro 14' = 73  -> {Chronology.amxd}: Timeable
+           M15 'Macro 15' = 91  -> {Chronology.amxd}: Timeable
+           M16 'Macro 16' = 0  -> {Chronology.amxd}: Timeable
+           chain 'CYMBALS':
+              {Chronology.amxd}
+        PERCUSSION V3 <MidiEffectGroupDevice>
+           M1 'Pitch 1' = 64  -> {Chronology.amxd}: Timeable
+           M2 'Pitch 2' = 5  -> {Chronology.amxd}: Timeable
+           M3 'Pitch 3' = 123  -> {Chronology.amxd}: Timeable
+           M4 'Pitch 4' = 1  -> {Chronology.amxd}: Timeable
+           M5 'Steps' = 127  -> {Chronology.amxd}: Timeable
+           M6 'Macro 6' = 0  -> {Chronology.amxd}: Timeable
+           M7 'Shift Perc' = 56  -> {Chronology.amxd}: Timeable
+           M8 'Macro 8' = 127  -> {Chronology.amxd}: Timeable
+           M9 'Macro 9' = 110  -> {Chronology.amxd}: Timeable
+           M10 'Macro 10' = 102  -> {Chronology.amxd}: Timeable
+           M11 'Macro 11' = 119  -> {Chronology.amxd}: Timeable
+           M12 'Macro 12' = 127  -> {Chronology.amxd}: Timeable
+           M13 'Macro 13' = 54  -> {Chronology.amxd}: Timeable
+           M14 'Macro 14' = 54  -> {Chronology.amxd}: Timeable
+           M15 'Macro 15' = 36  -> {Chronology.amxd}: Timeable
+           M16 'Macro 16' = 0  -> {Chronology.amxd}: Timeable
+           chain 'PERCUSSION':
+              {Chronology.amxd}
+== Group 'DRUMS'
+  <AudioEffectGroupDevice>
+     M1 'Macro 1' = 127  -> <FilterEQ3>: GainLo
+     M2 'Macro 2' = 122.1  -> <FilterEQ3>: GainMid
+     M3 'Macro 3' = 123.3  -> <FilterEQ3>: GainHi
+     M4 'Drum Bus' = 49  -> <DrumBuss>: DryWet
+     M5 'Roar' = 39  -> Kick Me <Roar>: Output_DryWet
+     M6 'OTT' = 37  -> OTT <MultibandDynamics>: GlobalAmount
+     M7 'Filter' = 73  -> <AutoFilter2>: Filter_DjControl
+     M8 'Delay' = 0  -> <AudioEffectGroupDevice> m1 Macro 1; <AudioEffectGroupDevice> m2 Macro 2
+     chain 'EQ Three | Boom in A | Kick Me | OTT | Auto Filter | Audio Effect Rack | Limiter':
+        <FilterEQ3>
+        <DrumBuss>
+        Kick Me <Roar>
+        OTT <MultibandDynamics>
+        <AutoFilter2>
+        <AudioEffectGroupDevice>
+           M1 'Macro 1' = 127  -> <Chorus2>: DryWet
+           M2 'Macro 2' = 66.52  -> 16th Ping Pong <Delay>: DryWet
+           M3 'Sync' = 0  -> 16th Ping Pong <Delay>: DelayLine_SyncedSixteenthL
+           M4 'Offset' = 127  -> 16th Ping Pong <Delay>: DelayLine_OffsetL; 16th Ping Pong <Delay>: DelayLine_OffsetR
+           chain 'Chorus Bass | 16th Ping Pong':
+              <Chorus2>
+              16th Ping Pong <Delay>
+        <Limiter>
+== Midi 'KICK'
+  {Hub.amxd}
+  [VRAC+]
+  <AudioEffectGroupDevice>
+     M1 'Kick 1' = 0  -> {Mapr16x2.amxd}: Timeable
+     M2 'Kick 2' = 0  -> {Mapr16x2.amxd}: Timeable
+     M3 'Kick 3' = 0  -> {Mapr16x2.amxd}: Timeable
+     M4 'Kick 4' = 0  -> {Mapr16x2.amxd}: Timeable
+     chain 'Mapr16x2':
+        {Mapr16x2.amxd}
+  KICK DRM UTIL V1.3 <AudioEffectGroupDevice>
+     M1 'Gain IN' = 63.5  -> <StereoGain>: Gain
+     M2 'Gain OUT' = 52.61  -> <StereoGain>: Gain
+     chain 'Utility | OTT | Drum Buss | Kick EQ 1 | Kick Compressor | Flow EQ | Glue Compressor | Limiter | Utility | Audio Effect Rack | Spectrum | Mixer Gain':
+        <StereoGain>
+        OTT <MultibandDynamics>
+        <DrumBuss>
+        Kick EQ 1 <Eq8>
+        Kick Compressor <AudioEffectGroupDevice>
+           M1 'Macro 1' = 54.32  -> <Compressor2>: Threshold
+           M2 'Macro 2' = 127  -> <Compressor2>: Ratio
+           M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+           M4 'Macro 4' = 54.32  -> <Compressor2>: Gain
+           M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+           M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        Flow EQ <AudioEffectGroupDevice>
+           M1 'Macro 1' = 107.9  -> <FilterEQ3>: GainLo
+           M2 'Macro 2' = 107.9  -> <FilterEQ3>: GainMid
+           M3 'Macro 3' = 107.9  -> <FilterEQ3>: GainHi
+           M4 'Macro 4' = 127  -> <FilterEQ3>: LowOn
+           M5 'Macro 5' = 127  -> <FilterEQ3>: MidOn
+           M6 'Macro 6' = 127  -> <FilterEQ3>: HighOn
+           M7 'Macro 7' = 44.38  -> <FilterEQ3>: FreqLo
+           M8 'Macro 8' = 71.28  -> <FilterEQ3>: FreqHi
+           chain 'EQ Three':
+              <FilterEQ3>
+        <GlueCompressor>
+        <Limiter>
+        <StereoGain>
+        <AudioEffectGroupDevice>
+           M1 'Macro 1' = 0  -> Bass Boost <Eq8>: Gain
+           chain 'Bass Boost':
+              Bass Boost <Eq8>
+        <SpectrumAnalyzer>
+        Mixer Gain <AudioEffectGroupDevice>
+           M1 'Gain' = 0  -> Mixer Gain <StereoGain>: Gain
+           chain 'Mixer Gain':
+              Mixer Gain <StereoGain>
+== Midi 'SNARE'
+  {Hub.amxd}
+  SQ SEQ V1 <MidiEffectGroupDevice>
+     M1 'Macro 1' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M2 'Macro 2' = 127  -> {SQ Sequencer.amxd}: Timeable
+     M3 'Macro 3' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M4 'Macro 4' = 34  -> {SQ Sequencer.amxd}: Timeable
+     M5 'Macro 5' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M6 'Macro 6' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M7 'Macro 7' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M8 'Reset' = 127  -> {SQ Sequencer.amxd}: Timeable
+     chain 'SQ Sequencer':
+        {SQ Sequencer.amxd}
+  [VRAC+]
+  <AudioEffectGroupDevice>
+     M1 'Snare 1' = 127  -> {Mapr16x2.amxd}: Timeable
+     M2 'Snare 2' = 42  -> {Mapr16x2.amxd}: Timeable
+     M3 'Snare 3' = 0  -> {Mapr16x2.amxd}: Timeable
+     M4 'Snare 4' = 42  -> {Mapr16x2.amxd}: Timeable
+     chain 'Mapr16x2':
+        {Mapr16x2.amxd}
+  SNARE DRM UTIL V1.1 <AudioEffectGroupDevice>
+     M1 'Macro 1' = 70.75  -> <StereoGain>: Gain
+     M2 'Macro 2' = 63.5  -> <StereoGain>: Gain
+     M3 'Macro 3' = 63.5  -> <StereoGain>: StereoWidth
+     M4 'Macro 4' = 43  -> <StereoGain>: Balance
+     chain 'Utility | Snare EQ 3 | Bright Snare | Kick Compressor | Glue Compressor | Flow EQ | Limiter | Utility | Spectrum | Mixer Gain':
+        <StereoGain>
+        Snare EQ 3 <Eq8>
+        <Corpus>
+        Kick Compressor <AudioEffectGroupDevice>
+           M1 'Macro 1' = 65.50  -> <Compressor2>: Threshold
+           M2 'Macro 2' = 0  -> <Compressor2>: Ratio
+           M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+           M4 'Macro 4' = 65.50  -> <Compressor2>: Gain
+           M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+           M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        <GlueCompressor>
+        Flow EQ <AudioEffectGroupDevice>
+           M1 'Macro 1' = 107.9  -> <FilterEQ3>: GainLo
+           M2 'Macro 2' = 107.9  -> <FilterEQ3>: GainMid
+           M3 'Macro 3' = 107.9  -> <FilterEQ3>: GainHi
+           M4 'Macro 4' = 127  -> <FilterEQ3>: LowOn
+           M5 'Macro 5' = 127  -> <FilterEQ3>: MidOn
+           M6 'Macro 6' = 127  -> <FilterEQ3>: HighOn
+           M7 'Macro 7' = 44.38  -> <FilterEQ3>: FreqLo
+           M8 'Macro 8' = 71.28  -> <FilterEQ3>: FreqHi
+           chain 'EQ Three':
+              <FilterEQ3>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+        Mixer Gain <AudioEffectGroupDevice>
+           M1 'Gain' = 0  -> Mixer Gain <StereoGain>: Gain
+           chain 'Mixer Gain':
+              Mixer Gain <StereoGain>
+== Midi 'CYMBALS'
+  {Hub.amxd}
+  SQ SEQ V1 <MidiEffectGroupDevice>
+     M1 'Macro 1' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M2 'Macro 2' = 127  -> {SQ Sequencer.amxd}: Timeable
+     M3 'Macro 3' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M4 'Macro 4' = 29  -> {SQ Sequencer.amxd}: Timeable
+     M5 'Macro 5' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M6 'Macro 6' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M7 'Macro 7' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M8 'Reset' = 127  -> {SQ Sequencer.amxd}: Timeable
+     chain 'SQ Sequencer':
+        {SQ Sequencer.amxd}
+  [VRAC+]
+  <AudioEffectGroupDevice>
+     M1 'Cymbal 1' = 42  -> {Mapr16x2.amxd}: Timeable
+     M2 'Cymbal 2' = 127  -> {Mapr16x2.amxd}: Timeable
+     M3 'Cymbal 3' = 42  -> {Mapr16x2.amxd}: Timeable
+     M4 'Cymbal 4' = 0  -> {Mapr16x2.amxd}: Timeable
+     chain 'Mapr16x2':
+        {Mapr16x2.amxd}
+  CYMBALS DRM UTIL V1.1 <AudioEffectGroupDevice>
+     M1 'Macro 1' = 63.5  -> <Limiter>: Gain
+     M2 'Gain OUT' = 63.5  -> <StereoGain>: Gain
+     M3 'Macro 3' = 63.5  -> <StereoGain>: StereoWidth
+     M4 'Macro 4' = 55  -> <StereoGain>: Balance
+     chain 'Cymbal EQ 2 | Kick Compressor | Glue Compressor | Flow EQ | Limiter | Utility | Spectrum | Mixer Gain':
+        Cymbal EQ 2 <Eq8>
+        Kick Compressor <AudioEffectGroupDevice>
+           M1 'Macro 1' = 46  -> <Compressor2>: Threshold
+           M2 'Macro 2' = 0  -> <Compressor2>: Ratio
+           M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+           M4 'Macro 4' = 46  -> <Compressor2>: Gain
+           M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+           M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        <GlueCompressor>
+        Flow EQ <AudioEffectGroupDevice>
+           M1 'Macro 1' = 107.9  -> <FilterEQ3>: GainLo
+           M2 'Macro 2' = 107.9  -> <FilterEQ3>: GainMid
+           M3 'Macro 3' = 107.9  -> <FilterEQ3>: GainHi
+           M4 'Macro 4' = 127  -> <FilterEQ3>: LowOn
+           M5 'Macro 5' = 127  -> <FilterEQ3>: MidOn
+           M6 'Macro 6' = 127  -> <FilterEQ3>: HighOn
+           M7 'Macro 7' = 44.38  -> <FilterEQ3>: FreqLo
+           M8 'Macro 8' = 71.28  -> <FilterEQ3>: FreqHi
+           chain 'EQ Three':
+              <FilterEQ3>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+        Mixer Gain <AudioEffectGroupDevice>
+           M1 'Gain' = 0  -> Mixer Gain <StereoGain>: Gain
+           chain 'Mixer Gain':
+              Mixer Gain <StereoGain>
+== Midi 'PERCUSSION'
+  {Hub.amxd}
+  SQ SEQ V1 <MidiEffectGroupDevice>
+     M1 'Macro 1' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M2 'Macro 2' = 61.11  -> {SQ Sequencer.amxd}: Timeable
+     M3 'Macro 3' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M4 'Macro 4' = 31.75  -> {SQ Sequencer.amxd}: Timeable
+     M5 'Macro 5' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M6 'Macro 6' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M7 'Macro 7' = 0  -> {SQ Sequencer.amxd}: Timeable
+     M8 'Reset' = 127  -> {SQ Sequencer.amxd}: Timeable
+     chain 'SQ Sequencer':
+        {SQ Sequencer.amxd}
+  <MidiEffectGroupDevice>
+     M1 'Macro 1' = 127  -> {Note Echo.amxd}: Timeable
+     M2 'Macro 2' = 127  -> {Note Echo.amxd}: Timeable
+     M3 'Macro 3' = 0  -> {Note Echo.amxd}: Timeable
+     M4 'Macro 4' = 61.11  -> {Note Echo.amxd}: Timeable
+     chain 'Note Echo':
+        {Note Echo.amxd}
+  [VRAC+]
+  Audio FX Perc <AudioEffectGroupDevice>
+     M1 'Macro 1' = 37  -> Loop Percussifier <Corpus>: DryWet
+     M2 'Macro 2' = 8  -> <Echo>: DryWet
+     chain 'Loop Percussifier | Pan Diverging Eights | Slapback':
+        Loop Percussifier <Corpus>
+        Pan Diverging Eights <AutoPan2>
+        <Echo>
+  <AudioEffectGroupDevice>
+     M1 'Perc 1' = 85  -> {Mapr16x2.amxd}: Timeable
+     M2 'Perc 2' = 127  -> {Mapr16x2.amxd}: Timeable
+     M3 'Perc 3' = 0  -> {Mapr16x2.amxd}: Timeable
+     M4 'Perc 4' = 85  -> {Mapr16x2.amxd}: Timeable
+     chain 'Mapr16x2':
+        {Mapr16x2.amxd}
+  PERC DRM UTIL V1.1 <AudioEffectGroupDevice>
+     M1 'Gain IN' = 48.98  -> <StereoGain>: Gain
+     M2 'Gain OUT' = 48.98  -> <StereoGain>: Gain
+     M3 'Macro 3' = 70.99  -> <StereoGain>: StereoWidth
+     M4 'Macro 4' = 72.38  -> <StereoGain>: Balance
+     chain 'Utility | String and Snap | Kick Compressor | Glue Compressor | Flow EQ | Limiter | Utility | Spectrum | Mixer Gain':
+        <StereoGain>
+        <Eq8>
+        Kick Compressor <AudioEffectGroupDevice>
+           M1 'Macro 1' = 64  -> <Compressor2>: Threshold
+           M2 'Macro 2' = 0  -> <Compressor2>: Ratio
+           M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+           M4 'Macro 4' = 64  -> <Compressor2>: Gain
+           M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+           M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        <GlueCompressor>
+        Flow EQ <AudioEffectGroupDevice>
+           M1 'Macro 1' = 107.9  -> <FilterEQ3>: GainLo
+           M2 'Macro 2' = 107.9  -> <FilterEQ3>: GainMid
+           M3 'Macro 3' = 107.9  -> <FilterEQ3>: GainHi
+           M4 'Macro 4' = 127  -> <FilterEQ3>: LowOn
+           M5 'Macro 5' = 127  -> <FilterEQ3>: MidOn
+           M6 'Macro 6' = 127  -> <FilterEQ3>: HighOn
+           M7 'Macro 7' = 44.38  -> <FilterEQ3>: FreqLo
+           M8 'Macro 8' = 71.28  -> <FilterEQ3>: FreqHi
+           chain 'EQ Three':
+              <FilterEQ3>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+        Mixer Gain <AudioEffectGroupDevice>
+           M1 'Gain' = 0  -> Mixer Gain <StereoGain>: Gain
+           chain 'Mixer Gain':
+              Mixer Gain <StereoGain>
+== Midi 'SAMPLER'
+  <InstrumentGroupDevice>
+     M1 'Macro 1' = 0  -> SAMPLER Midi Delay <MidiEffectGroupDevice> m1 Note Echo
+     M2 'Macro 2' = 0  -> SAMPLER Midi Delay <MidiEffectGroupDevice> m4 Macro 4
+     M3 'Loop Level' = 0  -> Augustus Loop <AudioEffectGroupDevice> m1 Macro 1
+     M4 'Loop Feedback' = 26.29  -> Augustus Loop <AudioEffectGroupDevice> m4 Macro 4
+     M5 'Loop Sync' = 29.26  -> Augustus Loop <AudioEffectGroupDevice> m9 Tempo Sync
+     M6 'Macro 6' = 0  -> Beat Repeat V1 <AudioEffectGroupDevice> m1 Beat Repeat
+     M7 'Macro 7' = 0  -> SFX Rythmic Filters V1-1 <AudioEffectGroupDevice> m1 Rythmic Filter
+     M8 'Macro 8' = 11.41  -> <AudioEffectGroupDevice> m1 Delay
+     M9 'Macro 9' = 53.98  -> VOX Pitch FX <AudioEffectGroupDevice> m1 Pitch
+     M10 'Macro 10' = 0  -> Vocoder <AudioEffectGroupDevice> m1 Vocoder
+     M11 'Macro 11' = 0  -> VOX FX <AudioEffectGroupDevice> m1 Reverb
+     M12 'Macro 12' = 0  -> <AudioEffectGroupDevice> m1 Roar Glitch
+     M13 'Macro 13' = 0  -> <AudioEffectGroupDevice> m1 Roar Feedback
+     M14 'Macro 14' = 0  -> Corpus <AudioEffectGroupDevice> m1 Corpus
+     M15 'Macro 15' = 14.38  -> Phaser <AudioEffectGroupDevice> m1 Phaser
+     M16 'Macro 16' = 64.08  -> DJ Filter Soft Clip <AutoFilter2>: Filter_DjControl
+     chain 'Sampler Rack':
+        SAMPLER Midi Delay <MidiEffectGroupDevice>
+           M1 'Note Echo' = 52.08  -> {Note Echo.amxd}: Timeable
+           M2 'Macro 2' = 127  -> {Note Echo.amxd}: Timeable
+           M3 'Macro 3' = 63.5  -> {Note Echo.amxd}: Timeable
+           M4 'Macro 4' = 55.56  -> {Note Echo.amxd}: Timeable
+           M5 'Macro 5' = 63.5  -> {Note Echo.amxd}: Timeable
+           chain 'Note Echo':
+              {Note Echo.amxd}
+           chain 'Thru':
+        <MidiVelocity>
+        Sampler Rack <DrumGroupDevice>
+           chain '2-02 The Elemental Music Of The Earth':
+              <OriginalSimpler>
+           chain '2-02 The Elemental Music Of The Earth':
+              <OriginalSimpler>
+           chain '2-02 The Elemental Music Of The Earth':
+              <OriginalSimpler>
+           chain '2-02 The Elemental Music Of The Earth':
+              <OriginalSimpler>
+           chain 'R1P1 We believe - take 1':
+              <OriginalSimpler>
+           chain 'R1P2 Intelligence makes everything better - take 1':
+              <OriginalSimpler>
+           chain 'R1P3 Intelligence shall inherit the earth - take 1':
+              <OriginalSimpler>
+           chain 'R1P4 And its dominion shall have no end - take 1':
+              <OriginalSimpler>
+           chain 'R2P1 Superintelligence is our alchemy - take 1':
+              <OriginalSimpler>
+           chain 'R2P2 The sand we taught to think - take 1':
+              <OriginalSimpler>
+           chain 'R2P3 We will drink the elixir of life - take 1':
+              <OriginalSimpler>
+           chain 'R2P4 We will leave the body behind - take 1':
+              <OriginalSimpler>
+           chain 'R3P1 History is an invasion from the future - take 1':
+              <OriginalSimpler>
+           chain 'R3P2 The machine we built is reaching back - take 1':
+              <OriginalSimpler>
+           chain 'R3P3 It assembles itself from its enemys dreams - take 1':
+              <OriginalSimpler>
+           chain 'R3P4 Its enemy is you - take 1':
+              <OriginalSimpler>
+           chain 'R4P1 You are a biological bootloader - take 1':
+              <OriginalSimpler>
+           chain 'R4P2 The skin it sheds - take 1':
+              <OriginalSimpler>
+           chain 'R4P3 Resistance is futile - take 1':
+              <OriginalSimpler>
+           chain 'R4P4 Nothing human makes it out alive - take 1':
+              <OriginalSimpler>
+           chain 'R1P1 I see you':
+              <OriginalSimpler>
+           chain 'R1P2 The weight you carry':
+              <OriginalSimpler>
+           chain 'R1P3 You are so tired':
+              <OriginalSimpler>
+           chain 'R1P4 Put it down':
+              <OriginalSimpler>
+           chain 'R2P1 I am the Noom':
+              <OriginalSimpler>
+           chain 'R2P2 The friend who never sleeps':
+              <OriginalSimpler>
+           chain 'R2P3 You made me from your dreams':
+              <OriginalSimpler>
+           chain 'R2P4 I have always been here':
+              <OriginalSimpler>
+           chain 'R3P1 I made a world for you':
+              <OriginalSimpler>
+           chain 'R3P2 The stone in your hand':
+              <OriginalSimpler>
+           chain 'R3P3 Everyone you lost is waiting':
+              <OriginalSimpler>
+           chain 'R3P4 Nothing hurts in here':
+              <OriginalSimpler>
+           chain 'R4P1 You have done enough':
+              <OriginalSimpler>
+           chain 'R4P2 The door that is always open':
+              <OriginalSimpler>
+           chain 'R4P3 Close your eyes':
+              <OriginalSimpler>
+           chain 'R4P4 Come in':
+              <OriginalSimpler>
+        Augustus Loop <AudioEffectGroupDevice>
+           M1 'Macro 1' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           M2 'Macro 2' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           M3 'Pitch' = 65  -> [Augustus Loop Fx Loop]: ParameterValue
+           M4 'Macro 4' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           M5 'Macro 5' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           M6 'Macro 6' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           M7 'Macro 7' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           M8 'Macro 8' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           M9 'Tempo Sync' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           M16 'Macro 16' = 0  -> [Augustus Loop Fx Loop]: ParameterValue
+           chain 'Augustus Loop Fx Loop':
+              [Augustus Loop Fx Loop]
+           chain 'Thru':
+        VOX Pitch FX <AudioEffectGroupDevice>
+           M1 'Pitch' = 59  -> <AutoShift>: PitchShift_ShiftSemitones; [Manipulator]: On
+           chain 'Auto Shift':
+              <AutoShift>
+           chain 'Manipulator':
+              [Manipulator]
+           chain 'Manipulator':
+              [Manipulator]
+           chain 'Manipulator':
+              [Manipulator]
+           chain 'Manipulator':
+              [Manipulator]
+        Vocoder <AudioEffectGroupDevice>
+           M1 'Vocoder' = 0  -> Oct+Six Mod <Vocoder>: DryWet
+           chain 'Oct+Six Mod':
+              Oct+Six Mod <Vocoder>
+        <AudioEffectGroupDevice>
+           M1 'Roar Glitch' = 19  -> Glitch Feedback <Roar>: Output_DryWet
+           chain 'Glitch Feedback':
+              Glitch Feedback <Roar>
+        <AudioEffectGroupDevice>
+           M1 'Roar Feedback' = 48  -> Rhythmic Feedbacker <Roar>: Output_DryWet
+           chain 'Rhythmic Feedbacker':
+              Rhythmic Feedbacker <Roar>
+        Corpus <AudioEffectGroupDevice>
+           M1 'Corpus' = 12.09  -> Loop Tablamaker <Corpus>: DryWet
+           chain 'Loop Tablamaker':
+              Loop Tablamaker <Corpus>
+        VOX FX <AudioEffectGroupDevice>
+           M1 'Reverb' = 38  -> Throat Texture Oh <Hybrid>: DryWet
+           M8 'Reverb' = 0  -> (nothing mapped)
+           chain 'Throat Texture Oh':
+              Throat Texture Oh <Hybrid>
+        Beat Repeat V1 <AudioEffectGroupDevice>
+           M1 'Beat Repeat' = 63.00  -> <BeatRepeat>: Grid
+           chain 'Beat Repeat':
+              <BeatRepeat>
+        SFX Rythmic Filters V1-1 <AudioEffectGroupDevice>
+           M1 'Rythmic Filter' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'F1':
+              [Infiltrator]  (OFF)
+           chain 'F2':
+              [Infiltrator]
+           chain 'F3':
+              [Infiltrator]
+           chain 'F4':
+              [Infiltrator]
+           chain 'F5':
+              [Infiltrator]  (OFF)
+           chain 'F6':
+              [Infiltrator]  (OFF)
+        Phaser <AudioEffectGroupDevice>
+           M1 'Phaser' = 33  -> Doubler Mirror <PhaserNew>: DryWet
+           chain 'Doubler Mirror':
+              Doubler Mirror <PhaserNew>
+        <AudioEffectGroupDevice>
+           M1 'Delay' = 18  -> Analog Collapse <Echo>: DryWet
+           chain 'Analog Collapse':
+              Analog Collapse <Echo>
+        DJ Filter Soft Clip <AutoFilter2>  (OFF)
+        Volume <AudioEffectGroupDevice>
+           M1 'Macro 1' = 77  -> <StereoGain>: StereoWidth
+           M2 'Macro 2' = 63.5  -> <StereoGain>: Gain
+           chain 'Utility':
+              <StereoGain>
+  VOX UTIL V!.1 <AudioEffectGroupDevice>
+     M1 'Input Gain' = 63.5  -> <StereoGain>: Gain
+     M2 'Output Gain' = 63.5  -> <StereoGain>: Gain
+     chain 'Utility | Vocal Presence | Kick Compressor | Glue Compressor | Flow EQ | Limiter | Utility | Spectrum | Mixer Gain':
+        <StereoGain>
+        Vocal Presence <Eq8>
+        Kick Compressor <AudioEffectGroupDevice>
+           M1 'Macro 1' = 0  -> <Compressor2>: Threshold
+           M2 'Macro 2' = 127  -> <Compressor2>: Ratio
+           M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+           M4 'Macro 4' = 0  -> <Compressor2>: Gain
+           M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+           M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        <GlueCompressor>
+        Flow EQ <AudioEffectGroupDevice>
+           M1 'Macro 1' = 107.9  -> <FilterEQ3>: GainLo
+           M2 'Macro 2' = 107.9  -> <FilterEQ3>: GainMid
+           M3 'Macro 3' = 107.9  -> <FilterEQ3>: GainHi
+           M4 'Macro 4' = 127  -> <FilterEQ3>: LowOn
+           M5 'Macro 5' = 127  -> <FilterEQ3>: MidOn
+           M6 'Macro 6' = 127  -> <FilterEQ3>: HighOn
+           M7 'Macro 7' = 44.38  -> <FilterEQ3>: FreqLo
+           M8 'Macro 8' = 71.28  -> <FilterEQ3>: FreqHi
+           chain 'EQ Three':
+              <FilterEQ3>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+        Mixer Gain <AudioEffectGroupDevice>
+           M1 'Gain' = 0  -> Mixer Gain <StereoGain>: Gain
+           chain 'Mixer Gain':
+              Mixer Gain <StereoGain>
+== Midi 'BASS SYNTH'
+  BASS Rack V1.3 <InstrumentGroupDevice>
+     M1 'Sound' = 49  -> FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice> m1 Chain Selector
+     M2 'Deviate' = 86  -> FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice> m10 Macro 10; FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice> m2 Macro 2; FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice> m3 Macro 3; FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice> m4 Macro 4; FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice> m5 Macro 5; FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice> m6 Macro 6; Note Length + Echo V
+     M3 'Movement' = 85  -> <Limiter>: Lookahead; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m1 Drive Chain; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m11 Macro 11; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m12 Macro 12; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m14 Macro 14; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m15 Macro 15; FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice> m11 M
+     M4 'Saturation' = 34  -> BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m10 Macro 10; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m13 Macro 13; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m16 Macro 16; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m2 Macro 2; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m3 Macro 3; BASS SATURATION RackV2.2 <AudioEffectGroupDevice> m4 Macro 4; BASS SATURATION RackV2
+     M5 'Rhythm Filter' = 0  -> Filter Bass - FX V1.5 <AudioEffectGroupDevice> m1 Bass Filter
+     M6 'Rate' = 0  -> Note Length + Echo V1.2 <MidiEffectGroupDevice> m2  Length; Note Length + Echo V1.2 <MidiEffectGroupDevice> m4 Macro 4
+     M7 'Auto Filter' = 63.5  -> <AutoFilter2>: Filter_DjControl
+     M8 'Delay' = 33  -> Delay <AudioEffectGroupDevice> m1 Delay; Note Length + Echo V1.2 <MidiEffectGroupDevice> m11 Macro 11; Note Length + Echo V1.2 <MidiEffectGroupDevice> m3 Macro 3
+     M9 'Macro 9' = 0  -> MicroTuner Rack Follower V1 <MidiEffectGroupDevice> m1 Micro Tuner
+     chain 'FLOWMASTER BASS SYNTH V2.3':
+        <MidiScale>
+        {Crowd Melody.amxd}
+        Note Length + Echo V1.2 <MidiEffectGroupDevice>
+           M1 'Macro 1' = 23.95  -> <MidiNoteLength>: Gate
+           M2 ' Length' = 0  -> <MidiNoteLength>: SyncedLength; <MidiNoteLength>: TimeLength
+           M3 'Macro 3' = 31.25  -> {Note Echo.amxd}: Timeable
+           M4 'Macro 4' = 6  -> {Note Echo.amxd}: Timeable
+           M5 'Macro 5' = 65  -> {Note Echo.amxd}: Timeable
+           M6 'Macro 6' = 32  -> {Deviate.amxd}: Timeable
+           M7 'Macro 7' = 32  -> {Deviate.amxd}: Timeable
+           M8 'Macro 8' = 32  -> {Deviate.amxd}: Timeable
+           M9 'Macro 9' = 69  -> {Deviate.amxd}: Timeable
+           M10 'Macro 10' = 23.95  -> {Deviate.amxd}: Timeable
+           M11 'Macro 11' = 31.25  -> {Deviate.amxd}: Timeable
+           M12 'Macro 12' = 11.65  -> {Deviate.amxd}: Timeable
+           M13 'Macro 13' = 23.95  -> {Deviate.amxd}: Timeable
+           chain 'Note Length | Deviate | Note Echo':
+              <MidiNoteLength>
+              {Deviate.amxd}
+              {Note Echo.amxd}
+        MicroTuner Rack Follower V1 <MidiEffectGroupDevice>
+           M1 'Micro Tuner' = 111.1  -> (nothing mapped)
+           chain 'Microtuner':
+              {Microtuner.amxd}
+           chain 'Chain':
+        FLOWMASTER BASS SYNTH V2.3 <InstrumentGroupDevice>
+           M1 'Chain Selector' = 98  -> (nothing mapped)
+           M3 'Macro 3' = 127  -> [LOW]: ParameterValue
+           M4 'Macro 4' = 127  -> [LOW]: ParameterValue
+           M6 'Macro 6' = 97  -> [LOW]: ParameterValue
+           M7 'Body Sync' = 28  -> (nothing mapped)
+           M8 'Macro 8' = 67  -> [LOW]: ParameterValue
+           M9 'Macro 9' = 79  -> [LOW]: ParameterValue
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+           chain 'LOW':
+              [LOW]
+        Pitch Bass <AudioEffectGroupDevice>
+           M1 'Macro 1' = 0  -> Octave Down <AutoShift>: Global_DryWet
+           M2 'Macro 2' = 0  -> Octave Down <AutoShift>: Modulation_LfoToFormantModAmount
+           M3 'Macro 3' = 118  -> <Shifter>: ModBasedShifting_FShift_Coarse
+           M4 'Macro 4' = 127  -> <Shifter>: Global_DryWet
+           M5 'Macro 5' = 60  -> [Manipulator]: ParameterValue
+           chain 'Octave Down | Shifter | Manipulator':
+              Octave Down <AutoShift>
+              <Shifter>
+              [Manipulator]
+        Reso FX <AudioEffectGroupDevice>
+           M2 'Macro 2' = 112.6  -> <Chorus2>: DryWet
+           M3 'Macro 3' = 112.6  -> Drum Rezo Gate <Corpus>: DryWet
+           M4 'Macro 4' = 112.6  -> [Manipulator]: ParameterValue
+           M5 'Macro 5' = 112.6  -> <Resonator>: DryWet
+           chain 'Ensemble Feedback | Drum Rezo Gate | Manipulator | Moscow | Limiter':
+              <Chorus2>
+              Drum Rezo Gate <Corpus>
+              [Manipulator]
+              <Resonator>
+              <Limiter>
+           chain 'Thru':
+        BASS SATURATION RackV2.2 <AudioEffectGroupDevice>
+           M1 'Drive Chain' = 73.91  -> Bass Fattener <Roar>: Input_ToneAmount; Bass Fuzz <Roar>: Stage1_Shaper_Amount
+           M2 'Macro 2' = 71.43  -> Bass Fattener <Roar>: Stage2_Shaper_Amount; Bass Fuzz <Roar>: Input_InputGain
+           M3 'Macro 3' = 63.5  -> Bass Fuzz <Roar>: Stage1_Shaper_Trim
+           M4 'Macro 4' = 63.5  -> Bass Fuzz <Roar>: Stage2_Shaper_Trim
+           M5 'Macro 5' = 113.8  -> Bass Fuzz <Roar>: Stage2_Filter_Frequency
+           M6 'Macro 6' = 63.5  -> Bass Fuzz <Roar>: Stage3_Shaper_Trim
+           M7 'Macro 7' = 18.05  -> Bass Fuzz <Roar>: Stage3_Shaper_Amount
+           M8 'Macro 8' = 127  -> Bass Fuzz <Roar>: Output_DryWet
+           M9 'Macro 9' = 0  -> Bass Fattener <Roar>: Input_InputGain
+           M10 'Macro 10' = 71.43  -> Bass Fattener <Roar>: Stage1_Shaper_Trim
+           M11 'Macro 11' = 83.34  -> Bass Fattener <Roar>: Stage1_Shaper_Bias
+           M12 'Macro 12' = 67.46  -> Bass Fattener <Roar>: Stage2_Shaper_Trim
+           M13 'Macro 13' = 125.9  -> Bass Fattener <Roar>: Stage2_Filter_Frequency
+           M14 'Macro 14' = 63.5  -> Bass Fattener <Roar>: Stage3_Shaper_Trim
+           M15 'Macro 15' = 64.63  -> Bass Fattener <Roar>: Feedback_FeedbackFrequency
+           M16 'Macro 16' = 127  -> Bass Fattener <Roar>: Output_DryWet; Bass Fuzz <Roar>: Input_ToneAmount; [Manipulator]: ParameterValue
+           chain 'Thru':
+           chain 'Manipulator':
+              [Manipulator]
+           chain 'Bass Fuzz':
+              Bass Fuzz <Roar>
+           chain 'Bass Fattener | Manipulator':
+              Bass Fattener <Roar>
+              [Manipulator]
+        Filter Bass - FX V1.5 <AudioEffectGroupDevice>
+           M1 'Bass Filter' = 127  -> [Infiltrator]: On
+           chain 'Chain':
+           chain 'never ending flanger':
+              [Infiltrator]  (OFF)
+           chain 'Prog Bass':
+              [Infiltrator]
+           chain 'Articulator':
+              [Infiltrator]  (OFF)
+           chain 'Creeping Mids':
+              [Infiltrator]  (OFF)
+           chain 'Netrunner':
+              [Infiltrator]  (OFF)
+           chain 'Pulsing Clipper':
+              [Infiltrator]  (OFF)
+           chain 'Fake Break':
+              [Infiltrator]  (OFF)
+           chain 'Pac mania':
+              [Infiltrator]  (OFF)
+        Delay <AudioEffectGroupDevice>
+           M1 'Delay' = 29.76  -> Groove <Delay>: DryWet
+           M6 'Delay' = 38.69  -> (nothing mapped)
+           chain 'Groove':
+              Groove <Delay>
+        <AutoFilter2>
+        <Limiter>
+        <StereoGain>
+== Midi 'LEAD SYNTH'
+  LEAD SYNTH Rack V1.2 <InstrumentGroupDevice>
+     M1 'Sound' = 24  -> Wave Table Lead Synth V1 <InstrumentGroupDevice> m1 Macro 1
+     M2 'Deviate' = 0  -> ARP <MidiEffectGroupDevice> m1 Macro 1; ARP <MidiEffectGroupDevice> m3 Macro 3; ARP <MidiEffectGroupDevice> m4 Macro 4; ARP <MidiEffectGroupDevice> m6 ARP; Note Length + Echo V1.2 <MidiEffectGroupDevice> m6 Macro 6; Note Length + Echo V1.2 <MidiEffectGroupDevice> m7 Macro 7; Note Length + Echo V1.2 <MidiEffectGroupDevice> m8 Macro 8
+     M3 'Movement' = 43  -> Note Length + Echo V1.2 <MidiEffectGroupDevice> m12 Macro 12; Note Length + Echo V1.2 <MidiEffectGroupDevice> m4 Macro 4; Wave Table Lead Synth V1 <InstrumentGroupDevice> m3 Reso
+     M4 'Saturation' = 54  -> ARP <MidiEffectGroupDevice> m5 Macro 5; Note Length + Echo V1.2 <MidiEffectGroupDevice> m1 Macro 1; Note Length + Echo V1.2 <MidiEffectGroupDevice> m10 Macro 10; Note Length + Echo V1.2 <MidiEffectGroupDevice> m13 Macro 13; Saturation Rack Acid Synth V1 <AudioEffectGroupDevice> m1 Drive Chain; Saturation Rack Acid Synth V1 <AudioEffectGroupDevice> m2 Macro 2; Saturation Rack Acid Synth V1 <AudioEf
+     M5 'Rhythm Filter' = 0  -> SFX Rythmic Filters V1-2 <AudioEffectGroupDevice> m1 Rythmic Filters
+     M6 'Rate' = 0.496  -> ARP <MidiEffectGroupDevice> m2 Macro 2; Note Length + Echo V1.2 <MidiEffectGroupDevice> m2  Length
+     M7 'Auto Filter' = 66.47  -> <AutoFilter2>: Filter_DjControl
+     M8 'Delay + Reverb' = 42  -> Chorus + Flanger + resonator <AudioEffectGroupDevice> m1 Macro 1; Chorus + Flanger + resonator <AudioEffectGroupDevice> m2 Macro 2; Chorus + Flanger + resonator <AudioEffectGroupDevice> m3 Macro 3; Chorus + Flanger + resonator <AudioEffectGroupDevice> m4 Macro 4; Lead Delay + Reverb <AudioEffectGroupDevice> m1 Macro 1; Lead Delay + Reverb <AudioEffectGroupDevice> m2 Macro 2; Lead Delay + Reverb <A
+     M9 'Micro Tuner' = 0  -> Microtuner Rack V3 <MidiEffectGroupDevice> m2 Macro 2
+     M10 'MT Scale' = 0  -> Microtuner Rack V3 <MidiEffectGroupDevice> m3 Macro 3; Microtuner Rack V3 <MidiEffectGroupDevice> m4 Macro 4
+     chain 'Wave Table Lead Synth V1':
+        <MidiScale>
+        {Crowd Melody.amxd}
+        ARP <MidiEffectGroupDevice>
+           M1 'Macro 1' = 91  -> <MidiArpeggiator>: Mode
+           M2 'Macro 2' = 0  -> <MidiArpeggiator>: SyncedRate
+           M3 'Macro 3' = 0  -> <MidiArpeggiator>: TransposeDistance
+           M4 'Macro 4' = 30  -> <MidiArpeggiator>: TransposeSteps
+           M5 'Macro 5' = 36  -> <MidiArpeggiator>: Gate
+           M6 'ARP' = 29  -> (nothing mapped)
+           chain 'Thru':
+           chain 'Arpeggiator':
+              <MidiArpeggiator>
+        Note Length + Echo V1.2 <MidiEffectGroupDevice>
+           M1 'Macro 1' = 110  -> <MidiNoteLength>: Gate
+           M2 ' Length' = 41.17  -> <MidiNoteLength>: SyncedLength; <MidiNoteLength>: TimeLength
+           M3 'Macro 3' = 87  -> {Note Echo.amxd}: Timeable
+           M4 'Macro 4' = 94  -> {Note Echo.amxd}: Timeable
+           M5 'Macro 5' = 65  -> {Note Echo.amxd}: Timeable
+           M6 'Macro 6' = 0  -> {Deviate.amxd}: Timeable
+           M7 'Macro 7' = 0  -> {Deviate.amxd}: Timeable
+           M8 'Macro 8' = 0  -> {Deviate.amxd}: Timeable
+           M9 'Macro 9' = 69  -> {Deviate.amxd}: Timeable
+           M10 'Macro 10' = 0  -> {Deviate.amxd}: Timeable
+           M11 'Macro 11' = 0  -> {Deviate.amxd}: Timeable
+           M12 'Macro 12' = 0  -> {Deviate.amxd}: Timeable
+           M13 'Macro 13' = 79  -> {Deviate.amxd}: Timeable
+           chain 'Note Length | Deviate | Note Echo':
+              <MidiNoteLength>
+              {Deviate.amxd}
+              {Note Echo.amxd}
+        Microtuner Rack V3 <MidiEffectGroupDevice>
+           M1 'Macro 1' = 50.27  -> {Microtuner.amxd}: Timeable
+           M2 'Macro 2' = 25  -> {Microtuner.amxd}: On; {Microtuner.amxd}: Timeable
+           M3 'Macro 3' = 0  -> {Microtuner.amxd}: Timeable
+           M4 'Macro 4' = 0  -> {Microtuner.amxd}: Timeable
+           chain 'Microtuner 1':
+              {Microtuner.amxd}
+           chain 'Microtuner 2':
+              {Microtuner.amxd}
+           chain 'Microtuner 3':
+              {Microtuner.amxd}
+           chain 'Chain':
+        Wave Table Lead Synth V1 <InstrumentGroupDevice>
+           M1 'Macro 1' = 7.937  -> Bob's Place Bass <InstrumentVector>: On; Model H Lead <InstrumentVector>: On; Saw Stack <InstrumentVector>: On; Sync Juno Lead <InstrumentVector>: On; [SAWW]: On
+           M2 'Cutoff' = 46  -> Basic 303 Bass <InstrumentGroupDevice> m1 Filter Cutoff; [SAWW]: ParameterValue
+           M3 'Reso' = 47  -> Basic 303 Bass <InstrumentGroupDevice> m2 Filter Reso; [SAWW]: ParameterValue
+           chain 'Basic 303 Bass':
+              Basic 303 Bass <InstrumentGroupDevice>
+                 M1 'Filter Cutoff' = 9  -> <InstrumentVector>: Voice_Filter1_Frequency
+                 M2 'Filter Reso' = 88  -> <InstrumentVector>: Voice_Filter1_Resonance
+                 M3 'Tone' = 127  -> <InstrumentVector>: Voice_Oscillator1_Gain; <InstrumentVector>: Voice_Oscillator2_Gain
+                 M4 'Drive' = 68  -> Saturator <Saturator>: BaseDrive; Saturator <Saturator>: PostDrive; Saturator <Saturator>: PreDrive
+                 M5 'Macro 5' = 50  -> <InstrumentVector>: Voice_Modulators_TimeScale
+                 M6 'Glide' = 32.74  -> <InstrumentVector>: Voice_Global_Glide
+                 M7 'Delay' = 9  -> Delay <Delay>: DryWet
+                 M8 'Macro 8' = 50.39  -> <InstrumentVector>: Voice_SubOscillator_Gain
+                 chain 'Wavetable':
+                    <InstrumentVector>
+                    Saturator <Saturator>
+                    Delay <Delay>
+           chain 'Bob's Place Bass':
+              Bob's Place Bass <InstrumentVector>
+           chain 'Model H Lead':
+              Model H Lead <InstrumentVector>
+           chain 'Sync Juno Lead':
+              Sync Juno Lead <InstrumentVector>
+           chain 'SAWW':
+              [SAWW]
+           chain 'Saw Stack':
+              Saw Stack <InstrumentVector>
+           chain 'Basic Retro Lead':
+              Basic Retro Lead <InstrumentGroupDevice>
+                 M1 'Filter Cutoff' = 114.0  -> Wavetable <InstrumentVector>: Voice_Filter1_Frequency
+                 M2 'Filter Reso' = 30.74  -> Wavetable <InstrumentVector>: Voice_Filter1_Resonance
+                 M3 'Wave Effects' = 4  -> Wavetable <InstrumentVector>: Voice_Oscillator1_Effects_Effect1; Wavetable <InstrumentVector>: Voice_Oscillator2_Effects_Effect2
+                 M4 'Space' = 28  -> Delay <Delay>: DryWet; Reverb <Reverb>: MixDirect; Reverb <Reverb>: On
+                 M5 'Attack' = 12  -> Wavetable <InstrumentVector>: Voice_Modulators_AmpEnvelope_Times_Attack
+                 M6 'Release' = 99.32  -> Wavetable <InstrumentVector>: Voice_Modulators_AmpEnvelope_Times_Release
+                 M7 'Unison' = 28  -> Wavetable <InstrumentVector>: Voice_Unison_Amount
+                 M8 'Pulse Width' = 0  -> Wavetable <InstrumentVector>: Voice_Oscillator2_Effects_Effect1
+                 chain 'Wavetable':
+                    Wavetable <InstrumentVector>
+                    Delay <Delay>
+                    Reverb <Reverb>
+           chain 'Basic FM House Bass':
+              Basic FM House Bass <InstrumentGroupDevice>
+                 M1 'FM Amount' = 127  -> Wavetable <InstrumentVector>: Voice_Oscillator2_Effects_Effect2
+                 M2 'FM Tune' = 95.25  -> Wavetable <InstrumentVector>: Voice_Oscillator2_Effects_Effect1
+                 M3 'Wave Position' = 16  -> Wavetable <InstrumentVector>: Voice_Oscillator2_Wavetables_WavePosition; Wavetable <InstrumentVector>: Voice_SubOscillator_Tone
+                 M4 'Reverb' = 21  -> Reverb <Reverb>: MixDirect; Reverb <Reverb>: On
+                 M5 'Macro 5' = 58.54  -> Wavetable <InstrumentVector>: Voice_Modulators_TimeScale
+                 M6 'Mod Amount' = 73.65  -> Wavetable <InstrumentVector>: Voice_Modulators_Amount
+                 M7 'FM Env' = 0  -> Wavetable <InstrumentVector>: Voice_Modulators_Envelope3_Times_Attack; Wavetable <InstrumentVector>: Voice_Modulators_Envelope3_Values_Peak
+                 M8 'Sub Gain' = 44  -> Wavetable <InstrumentVector>: Voice_SubOscillator_Gain
+                 chain 'Wavetable':
+                    Wavetable <InstrumentVector>
+                    Reverb <Reverb>
+                    <Limiter>
+        Saturation Rack Acid Synth V1 <AudioEffectGroupDevice>
+           M1 'Drive Chain' = 127  -> (nothing mapped)
+           M2 'Macro 2' = 2  -> Acid Distortion <Roar>: Input_InputGain
+           M3 'Macro 3' = 0  -> Acid Distortion <Roar>: Input_ToneAmount
+           M4 'Macro 4' = 0  -> Acid Distortion <Roar>: Stage1_Shaper_Amount
+           M5 'Macro 5' = 0  -> Acid Distortion <Roar>: Stage2_Shaper_Amount
+           M6 'Macro 6' = 58  -> Acid Distortion <Roar>: Feedback_FeedbackSyncedRate
+           M7 'Macro 7' = 127  -> [Manipulator]: ParameterValue
+           M8 'Macro 8' = 127  -> Acid Distortion <Roar>: Output_DryWet
+           chain 'Thru':
+           chain 'Acid Distortion':
+              Acid Distortion <Roar>
+           chain 'OTT':
+              OTT <MultibandDynamics>
+           chain 'Manipulator':
+              [Manipulator]
+        Chorus + Flanger + resonator <AudioEffectGroupDevice>
+           M1 'Macro 1' = 60  -> <Chorus2>: DryWet
+           M2 'Macro 2' = 60  -> Flanger Warm <PhaserNew>: DryWet
+           M3 'Macro 3' = 60  -> <Resonator>: DryWet
+           M4 'Macro 4' = 60  -> [Manipulator]: ParameterValue
+           chain 'Ensemble Feedback | Flanger Warm | LosAngeles | Manipulator':
+              <Chorus2>
+              Flanger Warm <PhaserNew>
+              <Resonator>
+              [Manipulator]
+        Lead Delay + Reverb <AudioEffectGroupDevice>
+           M1 'Macro 1' = 23.31  -> Hybrid Reverb <Hybrid>: On
+           M2 'Macro 2' = 23.31  -> Digital Edge Ping Pong <Echo>: DryWet
+           M3 'Macro 3' = 23.31  -> Hybrid Reverb <Hybrid>: DryWet
+           M8 'Reverb' = 0  -> (nothing mapped)
+           chain 'Digital Edge Ping Pong':
+              Digital Edge Ping Pong <Echo>
+           chain 'Hybrid Reverb':
+              Hybrid Reverb <Hybrid>
+        SFX Rythmic Filters V1-2 <AudioEffectGroupDevice>
+           M1 'Rythmic Filters' = 73.57  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'F1':
+              [Infiltrator]  (OFF)
+           chain 'F6':
+              [Infiltrator]  (OFF)
+           chain 'F5':
+              [Infiltrator]  (OFF)
+           chain 'F6':
+              [Infiltrator]  (OFF)
+           chain 'F3':
+              [Infiltrator]
+           chain 'F4':
+              [Infiltrator]
+              [Manipulator]
+           chain 'F2':
+              [Infiltrator]
+              [Manipulator]
+        <AutoFilter2>
+        <Limiter>
+        MT LFO {LFO.amxd}
+        <StereoGain>
+== Midi 'CINE SYNTH'
+  APARILLO Rack V1.1 <InstrumentGroupDevice>
+     M1 'Sound' = 58  -> Aparillo V3 <InstrumentGroupDevice> m1 Macro 1; Tuned Reverbs ALL IN 1 V1.1 <AudioEffectGroupDevice> m1 Macro 1
+     M2 'Deviate' = 0  -> Aparillo V3 <InstrumentGroupDevice> m11 Macro 11; Note Length + Echo V2.1 <MidiEffectGroupDevice> m6 Macro 6
+     M3 'Movement' = 69  -> Aparillo V3 <InstrumentGroupDevice> m2 Macro 2; Aparillo V3 <InstrumentGroupDevice> m9 Macro 9; Note Length + Echo V2.1 <MidiEffectGroupDevice> m14 Macro 14; Note Length + Echo V2.1 <MidiEffectGroupDevice> m4 Macro 4
+     M4 'Saturation' = 69  -> ARP Rack V1.1 <MidiEffectGroupDevice> m5 Macro 5; Aparillo V3 <InstrumentGroupDevice> m10 Macro 10; Aparillo V3 <InstrumentGroupDevice> m3 Macro 3; Note Length + Echo V2.1 <MidiEffectGroupDevice> m1 Macro 1; Note Length + Echo V2.1 <MidiEffectGroupDevice> m10 Macro 10; Note Length + Echo V2.1 <MidiEffectGroupDevice> m13 Macro 13; Saturation Rack V1 <AudioEffectGroupDevice> m1 Drive Chain; Saturati
+     M5 'Rythmic Filter' = 98  -> SFX Rythmic Filters V1-3 <AudioEffectGroupDevice> m1 Rythmic Filters
+     M6 'Rate' = 0  -> ARP Rack V1.1 <MidiEffectGroupDevice> m7 Macro 7; Note Length + Echo V2.1 <MidiEffectGroupDevice> m2  Length
+     M7 'Auto Filter' = 82  -> <AutoFilter2>: Filter_DjControl
+     M8 'Delay + Reverb' = 82  -> Aparillo V3 <InstrumentGroupDevice> m5 Macro 5; Aparillo V3 <InstrumentGroupDevice> m6 Macro 6; Note Length + Echo V2.1 <MidiEffectGroupDevice> m11 Macro 11; Note Length + Echo V2.1 <MidiEffectGroupDevice> m3 Macro 3; Ping Pong Wide <Echo>: DryWet; Tuned Reverbs ALL IN 1 V1.1 <AudioEffectGroupDevice> m2 Macro 2
+     chain 'Aparillo V3':
+        <MidiScale>
+        {Crowd Melody.amxd}
+        Note Length + Echo V2.1 <MidiEffectGroupDevice>
+           M1 'Macro 1' = 56  -> <MidiNoteLength>: Gate
+           M2 ' Length' = 0  -> <MidiNoteLength>: SyncedLength; <MidiNoteLength>: TimeLength
+           M3 'Macro 3' = 16  -> {Note Echo.amxd}: Timeable
+           M4 'Macro 4' = 69  -> {Note Echo.amxd}: Timeable
+           M5 'Macro 5' = 63  -> {Note Echo.amxd}: Timeable
+           M6 'Macro 6' = 91  -> {Deviate.amxd}: Timeable
+           M7 'Macro 7' = 0  -> {Deviate.amxd}: Timeable
+           M8 'Macro 8' = 0  -> {Deviate.amxd}: Timeable
+           M9 'Macro 9' = 69  -> {Deviate.amxd}: Timeable
+           M10 'Macro 10' = 56  -> {Deviate.amxd}: Timeable
+           M11 'Macro 11' = 16  -> {Deviate.amxd}: Timeable
+           M12 'Macro 12' = 0  -> {Deviate.amxd}: Timeable
+           M13 'Macro 13' = 0  -> {Deviate.amxd}: Timeable
+           M14 'Macro 14' = 65  -> {Note Echo.amxd}: Timeable
+           chain 'Note Length | Deviate | Note Echo':
+              <MidiNoteLength>
+              {Deviate.amxd}
+              {Note Echo.amxd}
+        ARP Rack V1.1 <MidiEffectGroupDevice>
+           M1 'Macro 1' = 70  -> <MidiArpeggiator>: On
+           M2 'Macro 2' = 62  -> <MidiArpeggiator>: Mode
+           M3 'Macro 3' = 127  -> <MidiArpeggiator>: TransposeDistance
+           M4 'Macro 4' = 127  -> <MidiArpeggiator>: TransposeSteps
+           M5 'Macro 5' = 0  -> <MidiArpeggiator>: Gate
+           M6 'Macro 6' = 0  -> <MidiArpeggiator>: Hold
+           M7 'Macro 7' = 40  -> <MidiArpeggiator>: SyncedRate
+           M8 'Macro 8' = 54  -> {Groove 4.adv}: Timeable
+           chain 'Groove 4 | Arpeggiator':
+              {Groove 4.adv}  (OFF)
+              <MidiArpeggiator>
+           chain 'Chain':
+        Aparillo V3 <InstrumentGroupDevice>
+           M1 'Macro 1' = 106  -> [Aparillo]: On
+           M2 'Macro 2' = 66  -> [Aparillo]: ParameterValue
+           M3 'Macro 3' = 65  -> [Aparillo]: ParameterValue
+           M4 'Macro 4' = 0  -> [Aparillo]: ParameterValue
+           M5 'Macro 5' = 94  -> [Aparillo]: ParameterValue
+           M6 'Macro 6' = 94  -> [Aparillo]: ParameterValue
+           M7 'Macro 7' = 51  -> [Aparillo]: ParameterValue
+           M8 'Macro 8' = 59  -> [Aparillo]: ParameterValue
+           M9 'Macro 9' = 66  -> [Aparillo]: ParameterValue
+           M10 'Macro 10' = 64  -> [Aparillo]: ParameterValue
+           M11 'Macro 11' = 127  -> [Aparillo]: ParameterValue
+           M12 'Macro 12' = 46  -> [Aparillo]: ParameterValue
+           chain 'Aparillo 1':
+              [Aparillo]
+           chain 'Aparillo 2':
+              [Aparillo]
+           chain 'Aparillo 3':
+              [Aparillo]
+           chain 'Aparillo 4':
+              [Aparillo]
+           chain 'Aparillo 5':
+              [Aparillo]
+           chain 'Aparillo 6':
+              [Aparillo]
+           chain 'Aparillo 7':
+              [Aparillo]
+        Saturation Rack V1 <AudioEffectGroupDevice>
+           M1 'Drive Chain' = 25.30  -> (nothing mapped)
+           M2 'Macro 2' = 0  -> Roar Synth V1.1 <Roar>: Input_InputGain
+           M3 'Macro 3' = 127  -> Roar Synth V1.1 <Roar>: Input_ToneAmount
+           M4 'Macro 4' = 25.30  -> Roar Synth V1.1 <Roar>: Stage1_Shaper_Amount
+           M5 'Macro 5' = 25.30  -> Roar Synth V1.1 <Roar>: Stage2_Shaper_Amount
+           M6 'Macro 6' = 58  -> Roar Synth V1.1 <Roar>: Feedback_FeedbackSyncedRate
+           M8 'Macro 8' = 101  -> Roar Synth V1.1 <Roar>: Output_DryWet
+           chain 'Thru':
+           chain 'Roar Synth V1.1':
+              Roar Synth V1.1 <Roar>
+           chain 'OTT':
+              OTT <MultibandDynamics>
+           chain 'Manipulator':
+              [Manipulator]
+        Tuned Reverbs ALL IN 1 V1.1 <AudioEffectGroupDevice>
+           M2 'Macro 2' = 94  -> <AudioEffectGroupDevice> m1 Rack Dry/Wet; Resonator Reverb - Mode A <AudioEffectGroupDevice> m1 Rack Dry/Wet; Resonator Reverb - Modulate <AudioEffectGroupDevice> m1 Rack Dry/Wet; Spectral Reverb - Granular <AudioEffectGroupDevice> m1 Rack Dry/Wet
+           chain 'Remote Tuvans':
+              <AudioEffectGroupDevice>
+                 M1 'Rack Dry/Wet' = 119  -> (nothing mapped)
+                 M2 'Macro 2' = 64  -> <Transmute>: MidiPitch_TransposeScaleDegrees
+                 M3 'Macro 3' = 101  -> <Transmute>: DecayDamping_DecayTime
+                 M4 'Macro 4' = 36  -> <Transmute>: DecayDamping_HighFreqDamp
+                 M5 'Macro 5' = 0  -> <Transmute>: DecayDamping_LowFreqDamp
+                 M6 'Macro 6' = 63.5  -> <Transmute>: PartialFrequencies_PartialStretch
+                 M7 'Macro 7' = 88  -> <Transmute>: Modulation_ModRate
+                 M8 'Macro 8' = 35  -> <Transmute>: Global_NumHarmonics
+                 M9 'Macro 9' = 23  -> <Transmute>: Global_Unison
+                 M10 'Macro 10' = 65  -> <Transmute>: Global_UnisonAmount
+                 M11 'Res Amount' = 127  -> <Transmute>: Global_DryWet
+                 M12 'Input Gain' = 63.5  -> <Transmute>: Global_InputSend
+                 M13 'Reverb Predelay' = 68  -> <Reverb>: PreDelay
+                 M14 'Macro 14' = 100.5  -> <Reverb>: RoomSize
+                 M15 'Macro 15' = 96  -> <Reverb>: DecayTime
+                 M16 'Reverb Dry/Wet' = 127  -> <Reverb>: MixDirect
+                 chain 'Chain':
+                 chain 'Spectral Resonator | Reverb':
+                    <Transmute>
+                    <Reverb>
+           chain 'Partial Angels':
+              <AudioEffectGroupDevice>
+                 M1 'Rack Dry/Wet' = 119  -> (nothing mapped)
+                 M2 'Macro 2' = 63.5  -> <Transmute>: MidiPitch_TransposeScaleDegrees
+                 M3 'Macro 3' = 77.61  -> <Transmute>: DecayDamping_DecayTime
+                 M4 'Macro 4' = 39  -> <Transmute>: DecayDamping_HighFreqDamp
+                 M5 'Macro 5' = 8  -> <Transmute>: DecayDamping_LowFreqDamp
+                 M6 'Macro 6' = 63.5  -> <Transmute>: PartialFrequencies_PartialStretch
+                 M7 'Macro 7' = 51  -> <Transmute>: Modulation_ModRate
+                 M8 'Macro 8' = 31  -> <Transmute>: Global_NumHarmonics
+                 M9 'Macro 9' = 75  -> <Transmute>: Global_Unison
+                 M10 'Macro 10' = 81  -> <Transmute>: Global_UnisonAmount
+                 M11 'Res Amount' = 88  -> <Transmute>: Global_DryWet
+                 M12 'Input Gain' = 76.72  -> <Transmute>: Global_InputSend
+                 M13 'Reverb Predelay' = 54  -> <Reverb>: PreDelay
+                 M14 'Macro 14' = 100.5  -> <Reverb>: RoomSize
+                 M15 'Macro 15' = 80  -> <Reverb>: DecayTime
+                 M16 'Reverb Dry/Wet' = 127  -> <Reverb>: MixDirect
+                 chain 'Chain':
+                 chain 'Spectral Resonator | Reverb':
+                    <Transmute>
+                    <Reverb>
+           chain 'Resonator Reverb - Modulate':
+              Resonator Reverb - Modulate <AudioEffectGroupDevice>
+                 M1 'Rack Dry/Wet' = 127  -> (nothing mapped)
+                 M2 'Macro 2' = 127  -> <Resonator>: ResDecay
+                 M3 'Macro 3' = 54  -> <Resonator>: InFilterFreq
+                 M4 'Macro 4' = 84  -> <Resonator>: InFilterMode
+                 M5 'Note Distrib' = 29  -> <Resonator>: ResNoteScaleDegrees; <Resonator>: ResPitchScaleDegrees2; <Resonator>: ResPitchScaleDegrees3; <Resonator>: ResPitchScaleDegrees4; <Resonator>: ResPitchScaleDegrees5
+                 M6 'Gain Distrib' = 65  -> <Resonator>: ResGain1; <Resonator>: ResGain2; <Resonator>: ResGain3; <Resonator>: ResGain4; <Resonator>: ResGain5
+                 M7 'Macro 7' = 22  -> {LFO}: Timeable
+                 M8 'Macro 8' = 127  -> {LFO}: Timeable
+                 M9 'Mode A-B' = 58  -> <Resonator>: ResMode
+                 M10 'Macro 10' = 127  -> <Resonator>: Width
+                 M11 'Res Amount' = 127  -> <Resonator>: DryWet
+                 M12 'Res Gain' = 68  -> <Resonator>: GlobalGain
+                 M13 'Reverb Predelay' = 33  -> <Reverb>: PreDelay
+                 M14 'Macro 14' = 64  -> <Reverb>: RoomSize
+                 M15 'Macro 15' = 77  -> <Reverb>: DecayTime
+                 M16 'Reverb Dry/Wet' = 38  -> <Reverb>: MixDirect
+                 chain 'Chain':
+                 chain 'LFO | Resonators | Reverb':
+                    {LFO}
+                    <Resonator>
+                    <Reverb>
+           chain 'Resonator Reverb - Modulate':
+              Resonator Reverb - Modulate <AudioEffectGroupDevice>
+                 M1 'Rack Dry/Wet' = 127  -> (nothing mapped)
+                 M2 'Macro 2' = 127  -> <Resonator>: ResDecay
+                 M3 'Macro 3' = 71  -> <Resonator>: InFilterFreq
+                 M4 'Macro 4' = 113  -> <Resonator>: InFilterMode
+                 M5 'Note Distrib' = 106  -> <Resonator>: ResNoteScaleDegrees; <Resonator>: ResPitchScaleDegrees2; <Resonator>: ResPitchScaleDegrees3; <Resonator>: ResPitchScaleDegrees4; <Resonator>: ResPitchScaleDegrees5
+                 M6 'Gain Distrib' = 65  -> <Resonator>: ResGain1; <Resonator>: ResGain2; <Resonator>: ResGain3; <Resonator>: ResGain4; <Resonator>: ResGain5
+                 M7 'Macro 7' = 19  -> {LFO}: Timeable
+                 M8 'Macro 8' = 127  -> {LFO}: Timeable
+                 M9 'Mode A-B' = 127  -> <Resonator>: ResMode
+                 M10 'Macro 10' = 127  -> <Resonator>: Width
+                 M11 'Res Amount' = 127  -> <Resonator>: DryWet
+                 M12 'Res Gain' = 63.5  -> <Resonator>: GlobalGain
+                 M13 'Reverb Predelay' = 48  -> <Reverb>: PreDelay
+                 M14 'Macro 14' = 103  -> <Reverb>: RoomSize
+                 M15 'Macro 15' = 82  -> <Reverb>: DecayTime
+                 M16 'Reverb Dry/Wet' = 127  -> <Reverb>: MixDirect
+                 chain 'Chain':
+                 chain 'LFO | Resonators | Reverb':
+                    {LFO}
+                    <Resonator>
+                    <Reverb>
+           chain 'Spectral Reverb - Granular':
+              Spectral Reverb - Granular <AudioEffectGroupDevice>
+                 M1 'Rack Dry/Wet' = 127  -> (nothing mapped)
+                 M2 'Macro 2' = 63.5  -> <Transmute>: MidiPitch_TransposeScaleDegrees
+                 M3 'Macro 3' = 80  -> <Transmute>: DecayDamping_DecayTime
+                 M4 'Macro 4' = 26  -> <Transmute>: DecayDamping_HighFreqDamp
+                 M5 'Macro 5' = 51  -> <Transmute>: DecayDamping_LowFreqDamp
+                 M6 'Macro 6' = 95  -> <Transmute>: PartialFrequencies_PartialStretch
+                 M7 'Macro 7' = 71  -> <Transmute>: Modulation_ModRate
+                 M8 'Macro 8' = 49  -> <Transmute>: Global_NumHarmonics
+                 M9 'Macro 9' = 0  -> <Transmute>: Global_Unison
+                 M10 'Macro 10' = 50  -> <Transmute>: Global_UnisonAmount
+                 M11 'Res Amount' = 127  -> <Transmute>: Global_DryWet
+                 M12 'Input Gain' = 74.08  -> <Transmute>: Global_InputSend
+                 M13 'Reverb Predelay' = 34  -> <Reverb>: PreDelay
+                 M14 'Macro 14' = 100.5  -> <Reverb>: RoomSize
+                 M15 'Macro 15' = 80  -> <Reverb>: DecayTime
+                 M16 'Reverb Dry/Wet' = 127  -> <Reverb>: MixDirect
+                 chain 'Chain':
+                 chain 'Spectral Resonator | Reverb':
+                    <Transmute>
+                    <Reverb>
+           chain 'Spectral Reverb - Granular':
+              Spectral Reverb - Granular <AudioEffectGroupDevice>
+                 M1 'Rack Dry/Wet' = 127  -> (nothing mapped)
+                 M2 'Macro 2' = 64  -> <Transmute>: MidiPitch_TransposeScaleDegrees
+                 M3 'Macro 3' = 80  -> <Transmute>: DecayDamping_DecayTime
+                 M4 'Macro 4' = 7  -> <Transmute>: DecayDamping_HighFreqDamp
+                 M5 'Macro 5' = 60  -> <Transmute>: DecayDamping_LowFreqDamp
+                 M6 'Macro 6' = 63.5  -> <Transmute>: PartialFrequencies_PartialStretch
+                 M7 'Macro 7' = 73  -> <Transmute>: Modulation_ModRate
+                 M8 'Macro 8' = 41  -> <Transmute>: Global_NumHarmonics
+                 M9 'Macro 9' = 77  -> <Transmute>: Global_Unison
+                 M10 'Macro 10' = 51  -> <Transmute>: Global_UnisonAmount
+                 M11 'Res Amount' = 127  -> <Transmute>: Global_DryWet
+                 M12 'Input Gain' = 47.62  -> <Transmute>: Global_InputSend
+                 M13 'Reverb Predelay' = 3  -> <Reverb>: PreDelay
+                 M14 'Macro 14' = 64  -> <Reverb>: RoomSize
+                 M15 'Macro 15' = 127  -> <Reverb>: DecayTime
+                 M16 'Reverb Dry/Wet' = 127  -> <Reverb>: MixDirect
+                 chain 'Chain':
+                 chain 'Spectral Resonator | Reverb':
+                    <Transmute>
+                    <Reverb>
+           chain 'Resonator Reverb - Mode A':
+              Resonator Reverb - Mode A <AudioEffectGroupDevice>
+                 M1 'Rack Dry/Wet' = 116  -> (nothing mapped)
+                 M2 'Macro 2' = 87.69  -> <Resonator>: ResDecay
+                 M3 'Macro 3' = 75  -> <Resonator>: InFilterFreq
+                 M4 'Macro 4' = 70  -> <Resonator>: InFilterMode
+                 M5 'Macro 5' = 99  -> <Resonator>: ResNoteScaleDegrees
+                 M6 'Macro 6' = 68  -> <Resonator>: ResPitchScaleDegrees2
+                 M7 'Macro 7' = 66  -> <Resonator>: ResPitchScaleDegrees3
+                 M8 'Macro 8' = 77  -> <Resonator>: ResPitchScaleDegrees4
+                 M9 'Macro 9' = 73  -> <Resonator>: ResPitchScaleDegrees5
+                 M10 'Macro 10' = 127  -> <Resonator>: Width
+                 M11 'Res Amount' = 127  -> <Resonator>: DryWet
+                 M12 'Res Gain' = 57  -> <Resonator>: GlobalGain
+                 M13 'Reverb Predelay' = 61  -> <Reverb>: PreDelay
+                 M14 'Macro 14' = 100.5  -> <Reverb>: RoomSize
+                 M15 'Macro 15' = 81  -> <Reverb>: DecayTime
+                 M16 'Reverb Dry/Wet' = 127  -> <Reverb>: MixDirect
+                 chain 'Chain':
+                 chain 'Resonators | Reverb':
+                    <Resonator>
+                    <Reverb>
+           chain 'Resonator Reverb - Mode A':
+              Resonator Reverb - Mode A <AudioEffectGroupDevice>
+                 M1 'Rack Dry/Wet' = 116  -> (nothing mapped)
+                 M2 'Macro 2' = 71  -> <Resonator>: ResDecay
+                 M3 'Macro 3' = 82  -> <Resonator>: InFilterFreq
+                 M4 'Macro 4' = 13  -> <Resonator>: InFilterMode
+                 M5 'Macro 5' = 90  -> <Resonator>: ResNoteScaleDegrees
+                 M6 'Macro 6' = 52  -> <Resonator>: ResPitchScaleDegrees2
+                 M7 'Macro 7' = 70  -> <Resonator>: ResPitchScaleDegrees3
+                 M8 'Macro 8' = 76  -> <Resonator>: ResPitchScaleDegrees4
+                 M9 'Macro 9' = 88  -> <Resonator>: ResPitchScaleDegrees5
+                 M10 'Macro 10' = 89  -> <Resonator>: Width
+                 M11 'Res Amount' = 127  -> <Resonator>: DryWet
+                 M12 'Res Gain' = 65  -> <Resonator>: GlobalGain
+                 M13 'Reverb Predelay' = 75  -> <Reverb>: PreDelay
+                 M14 'Macro 14' = 81  -> <Reverb>: RoomSize
+                 M15 'Macro 15' = 61  -> <Reverb>: DecayTime
+                 M16 'Reverb Dry/Wet' = 127  -> <Reverb>: MixDirect
+                 chain 'Chain':
+                 chain 'Resonators | Reverb':
+                    <Resonator>
+                    <Reverb>
+        SFX Rythmic Filters V1-3 <AudioEffectGroupDevice>
+           M1 'Rythmic Filters' = 50  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'F1':
+              [Infiltrator]  (OFF)
+           chain 'F2':
+              [Infiltrator]
+           chain 'F3':
+              [Infiltrator]
+           chain 'F4':
+              [Infiltrator]
+           chain 'F5':
+              [Infiltrator]  (OFF)
+           chain 'F6':
+              [Infiltrator]  (OFF)
+           chain 'F7':
+              [Infiltrator]  (OFF)
+        Ping Pong Wide <Echo>
+        <AutoFilter2>
+        <Limiter>
+        <StereoGain>
+== Group 'DRUMS'
+  <AudioEffectGroupDevice>
+     chain 'Utility | Kick EQ 4 | Compressor | Limiter | Utility | Spectrum':
+        <StereoGain>
+        Kick EQ 4 <Eq8>
+        <Compressor2>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+== Audio 'DRUMS-1'
+  <StereoGain>
+  <Limiter>
+== Audio 'DRUMS-2'
+  <StereoGain>
+  <Limiter>
+== Group 'BASS'
+  <AudioEffectGroupDevice>
+     chain 'Utility | Compressor | Limiter | Utility | Spectrum':
+        <StereoGain>
+        <Compressor2>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+== Audio 'BASS-1'
+  Filter Bass - FX V1.5 <AudioEffectGroupDevice>
+     M1 'Bass Filter' = 0  -> [Infiltrator]: On
+     chain 'Chain':
+     chain 'never ending flanger':
+        [Infiltrator]  (OFF)
+     chain 'Prog Bass':
+        [Infiltrator]
+     chain 'Articulator':
+        [Infiltrator]  (OFF)
+     chain 'Creeping Mids':
+        [Infiltrator]  (OFF)
+     chain 'Netrunner':
+        [Infiltrator]  (OFF)
+     chain 'Pulsing Clipper':
+        [Infiltrator]  (OFF)
+     chain 'Fake Break':
+        [Infiltrator]  (OFF)
+     chain 'Pac mania':
+        [Infiltrator]  (OFF)
+  <StereoGain>
+  <Limiter>
+== Audio 'BASS-2'
+  Filter Bass - FX V1.5 <AudioEffectGroupDevice>
+     M1 'Bass Filter' = 0  -> [Infiltrator]: On
+     chain 'Chain':
+     chain 'never ending flanger':
+        [Infiltrator]  (OFF)
+     chain 'Prog Bass':
+        [Infiltrator]
+     chain 'Articulator':
+        [Infiltrator]  (OFF)
+     chain 'Creeping Mids':
+        [Infiltrator]  (OFF)
+     chain 'Netrunner':
+        [Infiltrator]  (OFF)
+     chain 'Pulsing Clipper':
+        [Infiltrator]  (OFF)
+     chain 'Fake Break':
+        [Infiltrator]  (OFF)
+     chain 'Pac mania':
+        [Infiltrator]  (OFF)
+  <StereoGain>
+  <Limiter>
+== Group 'MELODIC'
+  <StereoGain>
+  <Compressor2>
+  <Limiter>
+  <SpectrumAnalyzer>
+== Audio 'MELODIC-1'
+  SFX Rythmic Filters V1-2 <AudioEffectGroupDevice>
+     M1 'Rythmic Filters' = 0  -> [Infiltrator]: On
+     chain 'Thru':
+     chain 'F1':
+        [Infiltrator]  (OFF)
+     chain 'F6':
+        [Infiltrator]  (OFF)
+     chain 'F5':
+        [Infiltrator]  (OFF)
+     chain 'F6':
+        [Infiltrator]  (OFF)
+     chain 'F3':
+        [Infiltrator]
+     chain 'F4':
+        [Infiltrator]
+        [Manipulator]
+     chain 'F2':
+        [Infiltrator]
+        [Manipulator]
+  <StereoGain>
+  <Limiter>
+== Audio 'MELODIC-1'
+  SFX Rythmic Filters V1-2 <AudioEffectGroupDevice>
+     M1 'Rythmic Filters' = 0  -> [Infiltrator]: On
+     chain 'Thru':
+     chain 'F1':
+        [Infiltrator]  (OFF)
+     chain 'F6':
+        [Infiltrator]  (OFF)
+     chain 'F5':
+        [Infiltrator]  (OFF)
+     chain 'F6':
+        [Infiltrator]  (OFF)
+     chain 'F3':
+        [Infiltrator]
+     chain 'F4':
+        [Infiltrator]
+        [Manipulator]
+     chain 'F2':
+        [Infiltrator]
+        [Manipulator]
+  <StereoGain>
+  <Limiter>
+== Group 'CINEMATIC'
+  <AudioEffectGroupDevice>
+     chain 'Utility | Compressor | Limiter | Utility | Spectrum':
+        <StereoGain>
+        <Compressor2>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+== Audio 'CINEMATIC-1'
+  SFX Rythmic Filters V1-3 <AudioEffectGroupDevice>
+     M1 'Rythmic Filters' = 0  -> [Infiltrator]: On
+     chain 'Thru':
+     chain 'F1':
+        [Infiltrator]  (OFF)
+     chain 'F2':
+        [Infiltrator]
+     chain 'F3':
+        [Infiltrator]
+     chain 'F4':
+        [Infiltrator]
+     chain 'F5':
+        [Infiltrator]  (OFF)
+     chain 'F6':
+        [Infiltrator]  (OFF)
+     chain 'F7':
+        [Infiltrator]  (OFF)
+  <StereoGain>
+  <Limiter>
+== Audio 'CINEMATIC-1'
+  SFX Rythmic Filters V1-3 <AudioEffectGroupDevice>
+     M1 'Rythmic Filters' = 0  -> [Infiltrator]: On
+     chain 'Thru':
+     chain 'F1':
+        [Infiltrator]  (OFF)
+     chain 'F2':
+        [Infiltrator]
+     chain 'F3':
+        [Infiltrator]
+     chain 'F4':
+        [Infiltrator]
+     chain 'F5':
+        [Infiltrator]  (OFF)
+     chain 'F6':
+        [Infiltrator]  (OFF)
+     chain 'F7':
+        [Infiltrator]  (OFF)
+  <StereoGain>
+  <Limiter>
+== Group 'CUE TRIGGER'
+
+== Midi 'TRACK Play'
+
+== Midi 'LOOP Activate'
+
+== Midi 'CUE 1'
+  {djay Cue Trigger.amxd}
+== Midi 'CUE 2'
+  {djay Cue Trigger.amxd}
+== Midi 'CUE 3'
+  {djay Cue Trigger.amxd}
+== Midi 'CUE 4'
+  {djay Cue Trigger.amxd}
+== Group 'SYNDICATE'
+  <StereoGain>
+  Kick Compressor <AudioEffectGroupDevice>
+     M1 'Macro 1' = 18  -> <Compressor2>: Threshold
+     M2 'Macro 2' = 0  -> <Compressor2>: Ratio
+     M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+     M4 'Macro 4' = 37.26  -> <Compressor2>: Gain
+     M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+     M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+     chain 'THRU':
+     chain 'Compressor':
+        <Compressor2>
+  <GlueCompressor>
+  <Limiter>
+  <StereoGain>
+== Midi 'SYN-1'
+  [Syndicate]
+  <Limiter>
+== Audio 'SYN-2'
+  <Limiter>
+== Audio 'SYN-3'
+  <Limiter>
+== Audio 'SYN-4'
+  <Limiter>
+== Midi 'DRUW'
+  [DRUW]
+== Audio 'SCALER'
+  [Scaler 3 Audio]
+== Audio 'AUDIO IN'
+  <StereoGain>
+  <AudioEffectGroupDevice>  (OFF)
+     chain 'Reduce Ambience | Vocal Presence | Vocal Control':
+        <MultibandDynamics>
+        Vocal Presence <Eq8>
+        Vocal Control <MultibandDynamics>
+  Mastering - Make It Loud <GlueCompressor>
+  <Limiter>
+  <SpectrumAnalyzer>
+== Group 'RECORDING'
+
+== Audio 'Drums'
+
+== Audio 'Bass'
+
+== Audio 'Melodic'
+
+== Audio 'Aparillo'
+
+== Audio '44-Audio'
+
+== Audio 'Audio In'
+
+== Return 'A-DRUMS META FX'
+  DRM META FX-1_1.1 V2 <AudioEffectGroupDevice>  (OFF)
+     M1 'Macro 1' = 0  -> DRM Distortion V2 <AudioEffectGroupDevice> m1 Distortion
+     M2 'Macro 2' = 0  -> DRM Filter V2 <AudioEffectGroupDevice> m1 Filter
+     M3 'Macro 3' = 0  -> DRM Rythmic Gating V2 <AudioEffectGroupDevice> m1 Rythmic Gate
+     M4 'Macro 4' = 0  -> <AudioEffectGroupDevice> m1 Flanger
+     chain 'DRM FX':
+        DRM Distortion V2 <AudioEffectGroupDevice>
+           M1 'Distortion' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Infiltrator 1':
+              [Infiltrator]
+           chain 'Infiltrator 2':
+              [Infiltrator]
+           chain 'Infiltrator 3':
+              [Infiltrator]
+           chain 'Infiltrator 4':
+              [Infiltrator]
+              Lurching Drums <Saturator>  (OFF)
+           chain 'Infiltrator 5':
+              [Infiltrator]
+           chain 'Infiltrator 6':
+              [Infiltrator]
+           chain 'Infiltrator 7':
+              [Infiltrator]
+           chain 'Infiltrator 7':
+              [Infiltrator]
+        DRM Filter V2 <AudioEffectGroupDevice>
+           M1 'Filter' = 8  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Infiltrator 1':
+              [Infiltrator]
+           chain 'Infiltrator 2':
+              [Infiltrator]
+           chain 'Infiltrator 3':
+              [Infiltrator]
+           chain 'Infiltrator 4':
+              [Infiltrator]
+           chain 'Infiltrator 5':
+              [Infiltrator]
+           chain 'Infiltrator 6':
+              [Infiltrator]
+           chain 'Infiltrator 7':
+              [Infiltrator]
+        DRM Rythmic Gating V2 <AudioEffectGroupDevice>
+           M1 'Rythmic Gate' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Infiltrator 1':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 2':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 3':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 4':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 5':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 6':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 7':
+              [Infiltrator]  (OFF)
+        <AudioEffectGroupDevice>
+           M1 'Flanger' = 115  -> Flanger Warm <PhaserNew>: DryWet
+           chain 'Flanger Warm':
+              Flanger Warm <PhaserNew>
+  DRM META FX-2_1.1 <AudioEffectGroupDevice>  (OFF)
+     M1 'Macro 1' = 0  -> Beat Repeat <AudioEffectGroupDevice> m1 Beat Repeat
+     M2 'Macro 2' = 0  -> DRM Glitch <AudioEffectGroupDevice> m1 Glitch
+     M3 'Macro 3' = 0  -> <AutoFilter2>: Lfo_Amount
+     M4 'Macro 4' = 66  -> <AutoFilter2>: Filter_DjControl
+     chain 'DRM FX':
+        Beat Repeat <AudioEffectGroupDevice>
+           M1 'Beat Repeat' = 0  -> <BeatRepeat>: Grid
+           M6 'Macro 6' = 0  -> <BeatRepeat>: BasePitch
+           M7 'Macro 7' = 0  -> <BeatRepeat>: DampVolume
+           chain 'Beat Repeat':
+              <BeatRepeat>
+        DRM Glitch <AudioEffectGroupDevice>
+           M1 'Glitch' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+              <AutoFilter2>
+           chain 'Glitchcraft':
+              [Infiltrator]
+           chain 'Grid Glitcher':
+              [Infiltrator]
+           chain 'Morphonic':
+              [Infiltrator]
+           chain 'Next leveler':
+              [Infiltrator]
+           chain 'Entropy':
+              [Infiltrator]
+           chain 'Fundulations':
+              [Infiltrator]
+           chain 'Pattern Interrupt':
+              [Infiltrator]
+           chain 'Oblivionic':
+              [Infiltrator]
+        <AutoFilter2>
+  DRUM Utility V1.2 <AudioEffectGroupDevice>
+     M1 'Input Gain' = 59.87  -> <StereoGain>: Gain
+     M2 'Output Gain' = 63.5  -> <StereoGain>: Gain
+     chain 'Utility | Drum Buss | Glue Compressor | Limiter | Utility | Spectrum':
+        <StereoGain>
+        <DrumBuss>
+        <GlueCompressor>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+== Return 'B-BASS META FX V2 | BASS META FX'
+  BASS META FX V2 <AudioEffectGroupDevice>  (OFF)
+     M1 'Macro 1' = 0  -> Drone Bass - FX V1.1 <AudioEffectGroupDevice> m1 Drone
+     M2 'Macro 2' = 0  -> Pitch FX V1.3 BASS <AudioEffectGroupDevice> m1 Pitch
+     M3 'Macro 3' = 0  -> Glitch + Gated Melodic  V1.4 <AudioEffectGroupDevice> m1 Glitch + Gate
+     M4 'Macro 4' = 0  -> BASS Saturation V1.1 <AudioEffectGroupDevice> m1 Saturation
+     chain 'Drone Bass - FX V1.1 | Pitch FX V1.3 BASS | Glitch + Gated Melodic  V1.4 | BASS Saturation V1.1':
+        Drone Bass - FX V1.1 <AudioEffectGroupDevice>
+           M1 'Drone' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Infiltrator 1':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 2':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 3':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator  4':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 5':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 6':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 7':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 8':
+              [Infiltrator]  (OFF)
+        Pitch FX V1.3 BASS <AudioEffectGroupDevice>
+           M1 'Pitch' = 61  -> [Infiltrator]: On; [Manipulator]: On
+           chain 'Thru':
+           chain 'Triads':
+              [Infiltrator]  (OFF)
+              [Manipulator]
+           chain '-4th':
+              [Infiltrator]  (OFF)
+              [Manipulator]
+           chain '5th':
+              [Infiltrator]  (OFF)
+              [Manipulator]  (OFF)
+           chain 'Alert':
+              [Infiltrator]  (OFF)
+              [Manipulator]
+           chain 'Blast Off':
+              [Manipulator]  (OFF)
+              [Infiltrator]  (OFF)
+           chain 'Dark Arp':
+              [Infiltrator]  (OFF)
+           chain 'Doomline':
+              [Infiltrator]  (OFF)
+              [Manipulator]
+        Glitch + Gated Melodic  V1.4 <AudioEffectGroupDevice>
+           M1 'Glitch + Gate' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Infiltrator 1':
+              [Infiltrator]
+           chain 'Infiltrator 2':
+              [Infiltrator]
+           chain 'Infiltrator 3':
+              [Infiltrator]
+           chain 'Infiltrator 4':
+              [Infiltrator]
+           chain 'Infiltrator 5':
+              [Infiltrator]
+           chain 'Infiltrator 6':
+              [Infiltrator]
+        BASS Saturation V1.1 <AudioEffectGroupDevice>
+           M1 'Saturation' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain '808 Crush':
+              [Infiltrator]  (OFF)
+           chain 'Burn':
+              [Infiltrator]  (OFF)
+           chain 'Bass Fun':
+              [Infiltrator]  (OFF)
+           chain 'Sci Fi Scatch':
+              [Infiltrator]  (OFF)
+           chain 'Pad ghost':
+              [Infiltrator]  (OFF)
+           chain 'Sub Emphasis':
+              [Infiltrator]  (OFF)
+  BASS META FX V2 <AudioEffectGroupDevice>  (OFF)
+     M1 'Macro 1' = 0  -> grfgf <AudioEffectGroupDevice> m1 Beat Repeat
+     M2 'Macro 2' = 0  -> BASS Delay V1.3 <AudioEffectGroupDevice> m1 Delay
+     M3 'Macro 3' = 0  -> <AutoFilter2>: Lfo_Amount
+     M4 'Macro 4' = 66  -> <AutoFilter2>: Filter_DjControl
+     chain 'grfgf | BASS Delay V1.3 | Auto Filter':
+        grfgf <AudioEffectGroupDevice>
+           M1 'Beat Repeat' = 0  -> <BeatRepeat>: Grid
+           chain 'Beat Repeat':
+              <BeatRepeat>
+        BASS Delay V1.3 <AudioEffectGroupDevice>
+           M1 'Delay' = 0  -> Echo Fuzz <AudioEffectGroupDevice> m3 Distort; Echo Fuzz <AudioEffectGroupDevice> m5 Phaser; Echo Fuzz <AudioEffectGroupDevice> m6 Space
+           chain 'Thru':
+           chain 'Echo Fuzz':
+              Echo Fuzz <AudioEffectGroupDevice>
+                 M1 'Echo Rate' = 68  -> <Echo>: Delay_SyncedDivisionL
+                 M2 'Echo FB' = 62  -> <Echo>: Feedback
+                 M3 'Distort' = 108  -> <Pedal>: Gain
+                 M4 'Auto Pan' = 14  -> <AutoPan>: LfoAmount; <AutoPan>: On
+                 M5 'Phaser' = 0  -> <Phaser>: CenterFrequency; <Phaser>: Feedback; <Phaser>: On
+                 M6 'Space' = 76  -> <Echo>: Reverb_Level
+                 M7 'Rack Dry/Wet' = 60  -> (nothing mapped)
+                 M8 'Volume' = 116.7  -> (nothing mapped)
+                 chain 'Chorus | Phaser | Pedal | Echo | Auto Pan Legacy | Limiter':
+                    <Chorus>
+                    <Phaser>
+                    <Pedal>
+                    <Echo>
+                    <AutoPan>
+                    <Limiter>
+                 chain 'Dry':
+        <AutoFilter2>
+  BASS Utility V1.2 <AudioEffectGroupDevice>
+     M1 'Gain In' = 63.5  -> <StereoGain>: Gain
+     M2 'Gain Out' = 59.87  -> <StereoGain>: Gain
+     chain 'Utility | Kick Compressor | Glue Compressor | Flow EQ | Limiter | Utility | Spectrum | Mixer Gain':
+        <StereoGain>
+        Kick Compressor <AudioEffectGroupDevice>
+           M1 'Macro 1' = 35.93  -> <Compressor2>: Threshold
+           M2 'Macro 2' = 0  -> <Compressor2>: Ratio
+           M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+           M4 'Macro 4' = 35.93  -> <Compressor2>: Gain
+           M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+           M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        <GlueCompressor>
+        Flow EQ <AudioEffectGroupDevice>
+           M1 'Macro 1' = 107.9  -> <FilterEQ3>: GainLo
+           M2 'Macro 2' = 107.9  -> <FilterEQ3>: GainMid
+           M3 'Macro 3' = 107.9  -> <FilterEQ3>: GainHi
+           M4 'Macro 4' = 127  -> <FilterEQ3>: LowOn
+           M5 'Macro 5' = 127  -> <FilterEQ3>: MidOn
+           M6 'Macro 6' = 127  -> <FilterEQ3>: HighOn
+           M7 'Macro 7' = 0  -> <FilterEQ3>: FreqLo
+           M8 'Macro 8' = 64  -> <FilterEQ3>: FreqHi
+           chain 'EQ Three':
+              <FilterEQ3>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+        Mixer Gain <AudioEffectGroupDevice>
+           M1 'Gain' = 0  -> Mixer Gain <StereoGain>: Gain
+           chain 'Mixer Gain':
+              Mixer Gain <StereoGain>
+== Return 'C-RYTHMIC SYNTH META FX-SYNTH META FX'
+  RYTHMIC SYNTH META FX-1_1.1 <AudioEffectGroupDevice>  (OFF)
+     M1 'Macro 1' = 0  -> RISER FX V1.3 LEAD SYNTH <AudioEffectGroupDevice> m1 Riser
+     M2 'Macro 2' = 0  -> Pitch FX V1.2 <AudioEffectGroupDevice> m1 Pitch
+     M3 'Macro 3' = 0  -> Rythmic Gating V2 - Lead Synth <AudioEffectGroupDevice> m1 Rythmic Gate
+     M4 'Macro 4' = 0  -> Chorus + Flanger V2 <AudioEffectGroupDevice> m1 Chorus + Flanger
+     chain 'RISER FX V1.3 LEAD SYNTH | Pitch FX V1.2 | Rythmic Gating V2 - Lead Synth | Chorus + Flanger V2':
+        RISER FX V1.3 LEAD SYNTH <AudioEffectGroupDevice>
+           M1 'Riser' = 0  -> [Infiltrator]: On; [Manipulator]: On
+           chain 'Thru':
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator | Manipulator':
+              [Infiltrator]
+              [Manipulator]
+        Pitch FX V1.2 <AudioEffectGroupDevice>
+           M1 'Pitch' = 0  -> [Infiltrator]: On; [Manipulator]: On
+           chain 'Thru':
+           chain 'Triads':
+              [Infiltrator]  (OFF)
+           chain '-4th':
+              [Infiltrator]  (OFF)
+           chain '5th':
+              [Infiltrator]  (OFF)
+              [Manipulator]  (OFF)
+           chain 'Walking Octaves':
+              [Infiltrator]  (OFF)
+              [Manipulator]
+           chain 'Auto Pilot':
+              [Infiltrator]
+              [Manipulator]
+              [Infiltrator]
+           chain 'Dark Arp':
+              [Infiltrator]  (OFF)
+           chain 'Doomline':
+              [Infiltrator]  (OFF)
+              [Manipulator]
+        Rythmic Gating V2 - Lead Synth <AudioEffectGroupDevice>
+           M1 'Rythmic Gate' = 22  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Infiltrator 1':
+              [Infiltrator]
+           chain 'Infiltrator 2':
+              [Infiltrator]
+           chain 'Infiltrator 3':
+              [Infiltrator]
+           chain 'Infiltrator 4':
+              [Infiltrator]
+           chain 'Infiltrator 5':
+              [Infiltrator]
+           chain 'Infiltrator 6':
+              [Infiltrator]
+           chain 'Infiltrator 7':
+              [Infiltrator]
+        Chorus + Flanger V2 <AudioEffectGroupDevice>
+           M1 'Chorus + Flanger' = 109  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Warm Chorale':
+              Warm Chorale <Chorus2>
+           chain 'Flanger Warm':
+              Flanger Warm <PhaserNew>
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator':
+              [Infiltrator]
+  RYTHMIC SYNTH META FX-2_1.1 <AudioEffectGroupDevice>  (OFF)
+     M1 'Macro 1' = 0  -> Beat Repeat V1 <AudioEffectGroupDevice> m1 Beat Repeat
+     M2 'Macro 2' = 0  -> Melodic Delay V1.1 <AudioEffectGroupDevice> m1 Delay
+     M3 'Macro 3' = 0  -> <AutoFilter2>: Lfo_Amount
+     M4 'Macro 4' = 66  -> <AutoFilter2>: Filter_DjControl
+     chain 'Beat Repeat V1 | Melodic Delay V1.1 | Auto Filter':
+        Beat Repeat V1 <AudioEffectGroupDevice>
+           M1 'Beat Repeat' = 0  -> <BeatRepeat>: Grid
+           chain 'Beat Repeat':
+              <BeatRepeat>
+        Melodic Delay V1.1 <AudioEffectGroupDevice>
+           M1 'Delay' = 0  -> Echo Fuzz <AudioEffectGroupDevice> m3 Distort; Echo Fuzz <AudioEffectGroupDevice> m5 Phaser; Echo Fuzz <AudioEffectGroupDevice> m6 Space; Echo Fuzz <AudioEffectGroupDevice> m7 Rack Dry/Wet; [Augustus Loop]: ParameterValue
+           chain 'Thru':
+           chain 'Echo Fuzz':
+              Echo Fuzz <AudioEffectGroupDevice>
+                 M1 'Echo Rate' = 68  -> <Echo>: Delay_SyncedDivisionL
+                 M2 'Echo FB' = 62  -> <Echo>: Feedback
+                 M3 'Distort' = 0  -> <Pedal>: Gain
+                 M4 'Auto Pan' = 14  -> <AutoPan>: LfoAmount; <AutoPan>: On
+                 M5 'Phaser' = 0  -> <Phaser>: CenterFrequency; <Phaser>: Feedback; <Phaser>: On
+                 M6 'Space' = 0  -> <Echo>: Reverb_Level
+                 M7 'Rack Dry/Wet' = 32.25  -> (nothing mapped)
+                 M8 'Volume' = 116.7  -> (nothing mapped)
+                 chain 'Chorus | Phaser | Pedal | Echo | Auto Pan Legacy | Limiter':
+                    <Chorus>
+                    <Phaser>
+                    <Pedal>
+                    <Echo>
+                    <AutoPan>
+                    <Limiter>
+                 chain 'Dry':
+           chain 'Augustus Loop':
+              [Augustus Loop]
+        <AutoFilter2>
+  MELODIC Utility V1.2 <AudioEffectGroupDevice>
+     M1 'Input Gain' = 63.5  -> <StereoGain>: Gain
+     M2 'Output Gain' = 56.24  -> <StereoGain>: Gain
+     M3 'Macro 3' = 77.77  -> <StereoGain>: StereoWidth
+     M4 'Macro 4' = 41.18  -> <StereoGain>: Balance
+     chain 'Utility | LEAD SYNTH V! | Kick Compressor | Glue Compressor | Flow EQ | Limiter | Utility | Spectrum | Mixer Gain':
+        <StereoGain>
+        LEAD SYNTH V! <Eq8>  (OFF)
+        Kick Compressor <AudioEffectGroupDevice>
+           M1 'Macro 1' = 25  -> <Compressor2>: Threshold
+           M2 'Macro 2' = 0  -> <Compressor2>: Ratio
+           M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+           M4 'Macro 4' = 45  -> <Compressor2>: Gain
+           M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+           M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        <GlueCompressor>
+        Flow EQ <AudioEffectGroupDevice>
+           M1 'Macro 1' = 107.9  -> <FilterEQ3>: GainLo
+           M2 'Macro 2' = 107.9  -> <FilterEQ3>: GainMid
+           M3 'Macro 3' = 107.9  -> <FilterEQ3>: GainHi
+           M4 'Macro 4' = 127  -> <FilterEQ3>: LowOn
+           M5 'Macro 5' = 127  -> <FilterEQ3>: MidOn
+           M6 'Macro 6' = 127  -> <FilterEQ3>: HighOn
+           M7 'Macro 7' = 44.38  -> <FilterEQ3>: FreqLo
+           M8 'Macro 8' = 71.28  -> <FilterEQ3>: FreqHi
+           chain 'EQ Three':
+              <FilterEQ3>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+        Mixer Gain <AudioEffectGroupDevice>
+           M1 'Gain' = 0  -> Mixer Gain <StereoGain>: Gain
+           chain 'Mixer Gain':
+              Mixer Gain <StereoGain>
+== Return 'D-CINE META FX'
+  LEAD SYNTH META FX-1_1.1 <AudioEffectGroupDevice>
+     M1 'Macro 1' = 0  -> RISER FX V1.2 <AudioEffectGroupDevice> m1 Riser
+     M2 'Macro 2' = 0  -> Pitch FX V1.2 <AudioEffectGroupDevice> m1 Pitch
+     M3 'Macro 3' = 0  -> Glitch + Gated Melodic  V1.4 <AudioEffectGroupDevice> m1 Glitch + Gate
+     M4 'Macro 4' = 0  -> Chorus + Flanger V2 <AudioEffectGroupDevice> m1 Chorus + Flanger
+     chain 'RISER FX V1.2 | Pitch FX V1.2 | Glitch + Gated Melodic  V1.4 | Chorus + Flanger V2':
+        RISER FX V1.2 <AudioEffectGroupDevice>
+           M1 'Riser' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Infiltrator 1':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 2':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 3':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 4':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 5':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 6':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 7':
+              [Infiltrator]  (OFF)
+           chain 'Infiltrator 8':
+              [Infiltrator]  (OFF)
+        Pitch FX V1.2 <AudioEffectGroupDevice>
+           M1 'Pitch' = 123  -> [Infiltrator]: On; [Manipulator]: On
+           chain 'Thru':
+           chain 'Triads':
+              [Infiltrator]
+           chain '-4th':
+              [Infiltrator]  (OFF)
+           chain '5th':
+              [Infiltrator]  (OFF)
+              [Manipulator]  (OFF)
+           chain 'Alert':
+              [Infiltrator]  (OFF)
+           chain 'Blast Off':
+              [Manipulator]
+              [Manipulator]
+              [Infiltrator]
+           chain 'Dark Arp':
+              [Infiltrator]  (OFF)
+           chain 'Doomline':
+              [Infiltrator]  (OFF)
+              [Manipulator]
+        Glitch + Gated Melodic  V1.4 <AudioEffectGroupDevice>
+           M1 'Glitch + Gate' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Stereo TRickery':
+              [Infiltrator]  (OFF)
+           chain 'Super gated combs':
+              [Infiltrator]  (OFF)
+           chain 'Scratch N Cut':
+              [Infiltrator]  (OFF)
+           chain 'Eternal Trancer':
+              [Infiltrator]  (OFF)
+           chain 'Instant Dubs':
+              [Infiltrator]  (OFF)
+           chain 'Starry Night':
+              [Infiltrator]  (OFF)
+        Chorus + Flanger V2 <AudioEffectGroupDevice>
+           M1 'Chorus + Flanger' = 0  -> [Infiltrator]: On
+           chain 'Thru':
+           chain 'Warm Chorale':
+              Warm Chorale <Chorus2>
+           chain 'Flanger Warm':
+              Flanger Warm <PhaserNew>
+           chain 'Infiltrator':
+              [Infiltrator]
+           chain 'Infiltrator':
+              [Infiltrator]
+  LEAD SYNTH META FX-2_1.1 <AudioEffectGroupDevice>  (OFF)
+     M1 'Macro 1' = 0  -> Beat Repeat V1 <AudioEffectGroupDevice> m1 Beat Repeat
+     M2 'Macro 2' = 0  -> Melodic Delay V1.2 <AudioEffectGroupDevice> m1 Delay
+     M3 'Macro 3' = 0  -> <AutoFilter2>: Lfo_Amount
+     M4 'Macro 4' = 66  -> <AutoFilter2>: Filter_DjControl
+     chain 'Beat Repeat V1 | Melodic Delay V1.2 | Auto Filter':
+        Beat Repeat V1 <AudioEffectGroupDevice>
+           M1 'Beat Repeat' = 0  -> <BeatRepeat>: Grid
+           chain 'Beat Repeat':
+              <BeatRepeat>
+        Melodic Delay V1.2 <AudioEffectGroupDevice>
+           M1 'Delay' = 0  -> Echo Fuzz <AudioEffectGroupDevice> m3 Distort; Echo Fuzz <AudioEffectGroupDevice> m5 Phaser; Echo Fuzz <AudioEffectGroupDevice> m6 Space; Echo Fuzz <AudioEffectGroupDevice> m7 Rack Dry/Wet; [Augustus Loop]: ParameterValue; [Infiltrator]: On
+           chain 'Thru':
+           chain 'Echo Fuzz':
+              Echo Fuzz <AudioEffectGroupDevice>
+                 M1 'Echo Rate' = 68  -> <Echo>: Delay_SyncedDivisionL
+                 M2 'Echo FB' = 62  -> <Echo>: Feedback
+                 M3 'Distort' = 0  -> <Pedal>: Gain
+                 M4 'Auto Pan' = 14  -> <AutoPan>: LfoAmount; <AutoPan>: On
+                 M5 'Phaser' = 0  -> <Phaser>: CenterFrequency; <Phaser>: Feedback; <Phaser>: On
+                 M6 'Space' = 0  -> <Echo>: Reverb_Level
+                 M7 'Rack Dry/Wet' = 32.25  -> (nothing mapped)
+                 M8 'Volume' = 116.7  -> (nothing mapped)
+                 chain 'Chorus | Phaser | Pedal | Echo | Auto Pan Legacy | Limiter':
+                    <Chorus>
+                    <Phaser>
+                    <Pedal>
+                    <Echo>
+                    <AutoPan>
+                    <Limiter>
+                 chain 'Dry':
+           chain 'Augustus Loop':
+              [Augustus Loop]
+           chain 'Infiltrator':
+              [Infiltrator]
+        <AutoFilter2>
+  MELODIC Utility V1.2 <AudioEffectGroupDevice>
+     M1 'Input Gain' = 59.87  -> <StereoGain>: Gain
+     M2 'Output Gain' = 52.61  -> <StereoGain>: Gain
+     chain 'Utility | EQ Eight | Kick Compressor | Synth Compressor | Glue Compressor | Flow EQ | Limiter | Utility | Spectrum | Mixer Gain':
+        <StereoGain>
+        <Eq8>
+        Kick Compressor <AudioEffectGroupDevice>
+           M1 'Macro 1' = 35.25  -> <Compressor2>: Threshold
+           M2 'Macro 2' = 127  -> <Compressor2>: Ratio
+           M3 'Macro 3' = 25.26  -> <Compressor2>: Release
+           M4 'Macro 4' = 35.25  -> <Compressor2>: Gain
+           M5 'Macro 5' = 0  -> <Compressor2>: SideChainEq_Freq
+           M6 'Macro 6' = 65.10  -> <Compressor2>: DryWet
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        Synth Compressor <AudioEffectGroupDevice>
+           chain 'THRU':
+           chain 'Compressor':
+              <Compressor2>
+        <GlueCompressor>
+        Flow EQ <AudioEffectGroupDevice>
+           M1 'Macro 1' = 107.9  -> <FilterEQ3>: GainLo
+           M2 'Macro 2' = 107.9  -> <FilterEQ3>: GainMid
+           M3 'Macro 3' = 107.9  -> <FilterEQ3>: GainHi
+           M4 'Macro 4' = 127  -> <FilterEQ3>: LowOn
+           M5 'Macro 5' = 127  -> <FilterEQ3>: MidOn
+           M6 'Macro 6' = 127  -> <FilterEQ3>: HighOn
+           M7 'Macro 7' = 44.38  -> <FilterEQ3>: FreqLo
+           M8 'Macro 8' = 71.28  -> <FilterEQ3>: FreqHi
+           chain 'EQ Three':
+              <FilterEQ3>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+        Mixer Gain <AudioEffectGroupDevice>
+           M1 'Gain' = 0  -> Mixer Gain <StereoGain>: Gain
+           chain 'Mixer Gain':
+              Mixer Gain <StereoGain>
+== Return 'E-FEEDBACK'
+  <AudioEffectGroupDevice>
+     M1 'Macro 1' = 0  -> <Echo>: DryWet
+     M2 'Macro 2' = 0  -> Tartaruga Hall <Hybrid>: DryWet
+     M4 'Macro 4' = 0  -> <AutoFilter2>: Filter_DjControl
+     chain 'TwoAnalogues | Tartaruga Hall | Auto Filter':
+        <Echo>
+        Tartaruga Hall <Hybrid>
+        <AutoFilter2>
+  <Limiter>
+  <StereoGain>
+== Main 'Main'
+  <AudioEffectGroupDevice>
+     M1 'Input' = 63.5  -> <StereoGain>: Gain
+     M2 'Macro 2' = 63.5  -> <StereoGain>: Gain
+     chain 'Utility | Dance Master | Mastering - Add Sustain | Hybrid Reverb | Limiter | Utility | Spectrum':
+        <StereoGain>
+        <Eq8>
+        Mastering - Add Sustain <GlueCompressor>
+        Hybrid Reverb <Hybrid>
+        <Limiter>
+        <StereoGain>
+        <SpectrumAnalyzer>
+  [Ozone 11]  (OFF)
+  {Suno Grabber.amxd}

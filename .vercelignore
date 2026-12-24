@@ -1,0 +1,9 @@
+# Only the phone page and its API go to Vercel; never the sets or samples.
+/*
+!/api
+!/relay
+!/shared
+!/web
+!/package.json
+!/package-lock.json
+!/vercel.json
