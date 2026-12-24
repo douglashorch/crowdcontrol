@@ -99,19 +99,26 @@ export function loadBank(file) {
 // The Crowd Melody device (devices/Crowd Melody.amxd): a whole grid in one
 // OSC message on UDP 9131 (lead), 9132 (cine), 9133 (bass), plus its loop
 // length and clock letter. The device ignores them while its Hold is on.
-const MELODY_PORT = { lead: 9131, cine: 9132, bass: 9133 };
+const MELODY_PORT = { lead: 9131, cine: 9132, bass: 9133, acid: 9134, sub: 9135, keys: 9136, amb: 9137, fx: 9138 };
 export function crowdMelody({ log = console.log, dryRun = false } = {}) {
   const sock = dgram.createSocket('udp4');
   sock.unref();
   return {
-    write({ part = 'lead', masks, steps, clock }) {
+    write({ part = 'lead', masks, steps, clock, gate }) {
       const port = MELODY_PORT[part];
       if (!port || !masks) return;
       const msgs = [['/grid', masks]];
       if (steps) msgs.push(['/steps', [steps]]);
       if (clock) msgs.push(['/clock', [clock]]);
+      if (gate) msgs.push(['/gate', [gate]]); // the note length the part wants (pads hold, arps are short)
       if (!dryRun) for (const [a, args] of msgs) sock.send(oscMessage(a, args), port, '127.0.0.1');
       log(`[crowd melody] ${part}: ${masks.filter(Boolean).length} columns with notes${clock ? `, clock ${String.fromCharCode(64 + clock)}` : ''}`);
+    },
+    // only the clock letter (1 = A): its lane stopped, the grid stays
+    clock(part, clock) {
+      const port = MELODY_PORT[part];
+      if (!port || !(clock >= 1 && clock <= 26)) return;
+      if (!dryRun) sock.send(oscMessage('/clock', [clock]), port, '127.0.0.1');
     },
   };
 }

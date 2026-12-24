@@ -12,9 +12,9 @@
 //     when counter % division == 0. The Reset Interval (and Play) restarts the
 //     counter and every lane at step 1, so with Reset "bar" each bar starts
 //     fresh on the downbeat.
-//   - Steps is per drum (one top-rack macro). Each lane's Steps knob may
-//     cover less: on the cymbals, lanes 2 and 3 reach 5 and 6. Shift is each
-//     lane's own knob (no macro since 2026-12-03).
+//   - Steps and Shift are each lane's own knobs (he unmapped both from the
+//     macros on 2026-12-22). The programs still think in one Steps per drum
+//     (compileDrum); a lane can say otherwise (lanes[l].steps, stepsOf).
 //   - Trigger (one per drum): each lane rolls its own dice for each hit
 //     ("random 100" in each lane's clock), so a hit two lanes double is lost
 //     only when both rolls miss.
@@ -23,13 +23,16 @@
 // 'x' = hit, anything else = rest. At Main Clock 1/16 a one-bar grid has 16
 // characters.
 
-export const LANE_MAX_STEPS = { kick: [8, 8, 8, 8], snare: [8, 8, 8, 8], cymbals: [8, 5, 6, 8], perc: [8, 8, 8, 8] };
+export const LANE_MAX_STEPS = { kick: [8, 8, 8, 8], snare: [8, 8, 8, 8], cymbals: [8, 8, 8, 8], perc: [8, 8, 8, 8] };
 
 // A lane's own step count when its drum's Steps macro says `steps`.
 export const laneSteps = (part, lane, steps) => {
   const max = (LANE_MAX_STEPS[part] ?? LANE_MAX_STEPS.kick)[lane - 1];
   return Math.round(1 + ((steps - 1) * (max - 1)) / 7);
 };
+
+// Steps of lane l in a drummer's knob state d: its own, else its drum's.
+export const stepsOf = (d, part, lane) => d.lanes?.[lane]?.steps ?? laneSteps(part, lane, d.steps);
 
 export function pattern(steps, fills) {
   const out = [];

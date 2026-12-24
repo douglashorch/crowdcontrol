@@ -11,7 +11,8 @@
 // Paths are the Xcelon nested paths the bridge already uses: device / chain /
 // device ..., counted from 0 inside each track.
 import { createReadStream } from 'node:fs';
-import { readdir, stat, readFile, writeFile } from 'node:fs/promises';
+import { readdir, stat, readFile } from 'node:fs/promises';
+import { saveFile } from './savefile.js';
 import { createInterface } from 'node:readline';
 import { createGunzip } from 'node:zlib';
 import path from 'node:path';
@@ -139,7 +140,7 @@ export async function linksOfNewest(dir, cacheFile, log = () => {}) {
   log(`[macros] reading the macro links in ${path.basename(set.file)} ...`);
   const links = await readLinks(set.file);
   const out = { file: set.file, mtimeMs: set.mtimeMs, links };
-  await writeFile(cacheFile, JSON.stringify(out)).catch(() => {});
+  await saveFile(cacheFile, JSON.stringify(out)).catch(() => {});
   log(`[macros] ${links.length} macro links in ${path.basename(set.file)}`);
   return out;
 }

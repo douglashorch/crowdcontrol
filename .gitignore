@@ -24,3 +24,12 @@ sets/scaler-bank.json
 
 # Python bytecode
 __pycache__/
+
+# the Crowd Melody devices the bridge switched off when it stopped (bridge/crowd-trigger.js)
+bridge-asleep.json
+# the Triggers turned down while his own clip plays
+bridge-clips.json
+# the iPad's address, so its page moves on after a restart (bridge/touchosc.js)
+bridge-ipad.json
+# a save in progress (bridge/savefile.js)
+*.tmp

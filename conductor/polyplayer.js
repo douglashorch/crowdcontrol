@@ -79,7 +79,8 @@ export function laneHits(knobs = {}) {
       if (fills === undefined) continue;
       if (knobs[`mute.${part}.${l}`] === true) continue; // a muted lane sends no pulses at all (the Hub only silences the sound)
       const clock = Math.max(1, knobs[`clock.${part}.${l}`] ?? 1);
-      out[letters[l - 1]] = ((ppb / clock) * clamp(fills, 0, 8)) / 8 * trig;
+      const steps = clamp(knobs[`steps.${part}.${l}`] ?? knobs[`steps.${part}`] ?? 8, 1, 8);
+      out[letters[l - 1]] = ((ppb / clock) * clamp(fills, 0, steps)) / steps * trig;
     }
   }
   return out;

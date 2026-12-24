@@ -21,7 +21,7 @@ export const SPICES = [
       const n = b < 16 ? 7 : 5;
       Object.assign(d, { steps: n, reset: 'none', main: '1/16', trig: Math.min(d.trig, 85) });
       quiet(d);
-      lane(d, 1, { fills: 3 });
+      lane(d, 2, { fills: 3 });
       lane(d, 3, { fills: 2, shift: 3 });
       lane(d, 4, { fills: 1, clock: 2 });
       return `percussion in ${n}`;
@@ -37,7 +37,7 @@ export const SPICES = [
       const turn = Math.floor(i / 2) % 8;
       Object.assign(d, { steps: 8, reset: 'bar', main: '1/16', trig: Math.max(d.trig, 90) });
       quiet(d);
-      lane(d, 1, { fills: 3, shift: turn });
+      lane(d, 2, { fills: 3, shift: turn });
       lane(d, 3, { fills: 5, clock: 2, shift: (8 - turn) % 8 });
       return `rotation ${turn + 1}/8`;
     },
@@ -51,7 +51,7 @@ export const SPICES = [
       const d = k.snare;
       Object.assign(d, { steps: 8, reset: 3, main: '1/16', trig: 100 });
       quiet(d);
-      lane(d, 4, { fills: 1, clock: 4, shift: 1 });
+      lane(d, 2, { fills: 1, clock: 4, shift: 1 });
       lane(d, 3, { fills: 1, clock: 2, shift: 5 });
       return null;
     },
@@ -65,7 +65,7 @@ export const SPICES = [
       const d = k.cymbals;
       Object.assign(d, { steps: 8, reset: 'bar', main: '1/32', swing: 0, trig: 35 });
       quiet(d);
-      lane(d, 2, { fills: 5 });
+      lane(d, 1, { fills: 5 });
       return null;
     },
   },
@@ -78,7 +78,7 @@ export const SPICES = [
       const d = k.cymbals;
       Object.assign(d, { steps: 8, reset: 'bar', main: '1/12', swing: 0, trig: 75 });
       quiet(d);
-      const c = compileDrum('cymbals', { 1: '..x..x..x..x', 2: 'xxxxxxxxxxxx' });
+      const c = compileDrum('cymbals', { 1: 'xxxxxxxxxxxx', 2: '..x..x..x..x' });
       d.steps = c.steps;
       for (const l of [1, 2]) lane(d, l, { clock: c.lanes[l].clock, fills: c.lanes[l].fills, shift: c.lanes[l].shift });
       return null;
@@ -93,7 +93,7 @@ export const SPICES = [
       const d = k.perc;
       Object.assign(d, { steps: 5, reset: 'bar', main: '1/20', trig: 90 });
       quiet(d);
-      lane(d, 1, { fills: 2 });
+      lane(d, 2, { fills: 2 });
       lane(d, 3, { fills: 1, shift: 2 });
       lane(d, 4, { fills: 1, clock: 4, shift: 1 });
       return null;

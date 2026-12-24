@@ -48,6 +48,7 @@ export function decode(buf) {
     if (t === 'i') (args.push(buf.readInt32BE(i)), (i += 4));
     else if (t === 'f') (args.push(buf.readFloatBE(i)), (i += 4));
     else if (t === 's') args.push(s());
+    else if (t === 'T' || t === 'F') args.push(t === 'T'); // Python's True and False
     else args.push(null);
   }
   return { address, args };

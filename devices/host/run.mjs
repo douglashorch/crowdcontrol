@@ -14,7 +14,9 @@ const [what, ...flags] = process.argv.slice(2);
 process.stdin.on('end', () => process.kill(process.pid, 'SIGTERM'));
 process.stdin.on('error', () => process.kill(process.pid, 'SIGTERM'));
 process.stdin.resume();
-process.on('SIGTERM', () => setTimeout(() => process.exit(0), 200)); // the bridge ends its notes on SIGTERM first
+// the bridge ends its notes, switches the Crowd Melody devices off and puts his
+// drums back on SIGTERM, then exits itself; this is the fallback (the Host kills at 9 s)
+process.on('SIGTERM', () => setTimeout(() => process.exit(0), what === 'bridge' ? 8000 : 200));
 
 if (what === 'relay') {
   const { startRelay } = await import(pathToFileURL(path.join(ROOT, 'relay', 'server.js')).href);

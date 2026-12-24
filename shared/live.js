@@ -10,12 +10,14 @@
 //   - a drum is SILENCED by switching its letter off on the drum track's Hub
 //     ("hub"). The lane keeps running, so the synth it clocks keeps playing.
 //   - a lane's pattern is its rack's Clock (speed) and Fills (hits) macros;
-//     its sound is its rack's Pitch macro; Steps, Shift, Trigger and Reset
-//     are per drum on the DRM CHRONO rack. See docs/chronology.md.
+//     its sound is its rack's Pitch macro; Steps and Shift are each lane's
+//     own; Reset is a macro per drum, Trigger one on the DRM CHRONO rack. See docs/chronology.md.
 // Synths: each synth rack holds a Polymath with 4 sequencers (I-IV).
 
 export const DRUM_PARTS = ['kick', 'snare', 'cymbals', 'perc'];
 export const SYNTH_PARTS = ['bass', 'lead', 'cine'];
+
+import { padOf, soundOf, padRaw, rawPad } from './kit.js';
 
 export const TRACKS = {
   chronology: 'CHRONOLOGY',
@@ -30,6 +32,26 @@ export const TRACKS = {
 
 // Hub letter of lane 1-4 of each part (Chronology Output Port 1-4).
 export const LANE_LETTERS = { kick: 'ZYXW', snare: 'VUTS', cymbals: 'RQPO', perc: 'NMLK' };
+// Does the conductor open and close the drum tracks' Hub ports? NO since
+// 2026-12-22 (his: "those should stay as I've programmed them"). It never
+// sends one; a lane is silenced by its mute instead (handsOffHub).
+export const CONDUCTOR_HUB = false;
+
+// Take the Hub ports out of a bar before it goes to Live. A port the plan
+// wanted closed becomes a muted lane, except `keep`, the letter that clocks
+// the melody devices: a muted lane sends no clock, so that one stays heard.
+// lab = a groove (drummer.js): it closes only such a clock lane, so nothing
+// is muted there.
+export function handsOffHub(target, { keep = null, lab = false } = {}) {
+  for (const key of Object.keys(target)) {
+    if (!key.startsWith('hub.')) continue;
+    const [, part, lane] = key.split('.');
+    if (target[key] === false && !lab && LANE_LETTERS[part][lane - 1] !== keep) target[`mute.${part}.${lane}`] = true;
+    delete target[key];
+  }
+  return target;
+}
+
 // "Receive <letter>" parameter index on a drum track's Hub (device 0).
 export const HUB_RECEIVE = { K: 22, L: 24, M: 26, N: 28, O: 31, P: 33, Q: 39, R: 41, S: 43, T: 45, U: 47, V: 49, W: 51, X: 53, Y: 55, Z: 57 };
 
@@ -40,11 +62,14 @@ export const chronologyPath = (part) => `${PART_RACK[part]}/0/0`;
 export const RACK_PARAM = { pitch: [1, 2, 3, 4], clock: [9, 10, 11, 12], fills: [13, 14, 15, 16] }; // part rack macros, per lane
 // On the Chronology itself. Shift 1-4 are each lane's own Shift (1-8, 1 = none),
 // free of macros since 2026-12-03 so each lane rotates on its own.
-export const CHRONO_PARAM = { mainClock: 10, mute: [15, 16, 17, 18], shift: [32, 33, 34, 35], swing: 42 };
+// Steps 1-4 too, since he unmapped them from the macros on 2026-12-22.
+export const CHRONO_PARAM = { mainClock: 10, mute: [15, 16, 17, 18], shift: [32, 33, 34, 35], steps: [36, 37, 38, 39], swing: 42 };
+export const RACK_RESET = 6; // the Reset Interval macro on each part rack (free of the top rack since 2026-12-22)
 // The DRM CHRONO rack (device 0 on CHRONOLOGY): macros per drum, in
-// DRUM_PARTS order. Steps and Shift move all four lanes of that drum.
+// DRUM_PARTS order.
 export const TOP_PATH = '0';
-export const TOP_PARAM = { trig: [1, 2, 3, 4], steps: [9, 10, 11, 12], reset: [13, 14, 15, 16] }; // macros 5-8 are free (Shift moved to the lanes)
+export const SHIFT_ALL = 5; // his V4 racks (2026-12-22): the macro "Shift Kick" moves all 16 lanes; 6-8 are free
+export const TOP_PARAM = { trig: [1, 2, 3, 4] }; // macros 5-16 move nothing since 2026-12-22 (Shift and Steps are on the lanes, Reset on the part racks)
 // Chronology's Main Clock choices and Reset Interval choices, in order.
 export const MAIN_CLOCKS = ['1/32', '1/24', '1/20', '1/16', '1/12', '1/10', '1/8', '1/6', '1/5', '1/4', '1/3', '1/2', '1/1'];
 const RESET_NAMES = ['none', 'bar', 'rnd']; // then 1..16 beats
@@ -82,7 +107,8 @@ export const resetFromRaw = (raw) => {
   const i = Math.round((raw * 18) / 127);
   return i < 3 ? RESET_NAMES[i] : i - 2;
 };
-export const pitchRaw = (i) => Math.round((clamp(i, 0, 3) * 127) / 3); // which of the lane's 4 sounds
+// a lane's sound (0-3) -> its Pitch macro, by the lane's own pads (kit.js)
+export const pitchRaw = (sound, part, lane) => padRaw(padOf(part, lane, sound));
 export const mainIndex = (name) => Math.max(0, MAIN_CLOCKS.indexOf(name));
 export const octRaw = (semis) => clamp(4 + Math.round(semis / 12), 0, 8); // Octave Offset: 4 = 0 st, steps of 12
 export const octFromRaw = (raw) => (raw - 4) * 12;
@@ -99,15 +125,23 @@ export function locate(key, value) {
   if (kind === 'clock' || kind === 'fills' || kind === 'pitch') {
     const index = RACK_PARAM[kind][Number(a) - 1];
     if (index === undefined || !PART_RACK[part]) return null;
-    const raw = { clock: clockRaw, fills: fillsRaw, pitch: pitchRaw }[kind](value);
+    const raw = { clock: clockRaw, fills: fillsRaw, pitch: (v) => pitchRaw(v, part, Number(a)) }[kind](value);
     return { track: TRACKS.chronology, path: PART_RACK[part], index, value: raw };
   }
   if (TOP_PARAM[kind]) {
     const index = TOP_PARAM[kind][DRUM_PARTS.indexOf(part)];
     if (index === undefined) return null;
-    const raw = { trig: trigRaw, steps: stepsRaw, reset: resetRaw }[kind](value);
+    const raw = { trig: trigRaw }[kind](value);
     return { track: TRACKS.chronology, path: TOP_PATH, index, value: raw };
   }
+  if (kind === 'reset') return PART_RACK[part] ? { track: TRACKS.chronology, path: PART_RACK[part], index: RACK_RESET, value: resetRaw(value) } : null;
+  if (kind === 'steps') {
+    // a lane's own Steps, 1-8: steps.perc.2 (steps.perc alone is only the drummer's plan)
+    const index = CHRONO_PARAM.steps[Number(a) - 1];
+    return PART_RACK[part] && index !== undefined ? { track: TRACKS.chronology, path: chronologyPath(part), index, value: clamp(Math.round(value), 1, 8) } : null;
+  }
+  // one Shift for every drum, when the lanes' own Shifts are held by that macro
+  if (kind === 'shiftall') return { track: TRACKS.chronology, path: TOP_PATH, index: SHIFT_ALL, value: stepsRaw(clamp(Math.round(value), 0, 7) + 1) };
   if (kind === 'main') return PART_RACK[part] ? { track: TRACKS.chronology, path: chronologyPath(part), index: CHRONO_PARAM.mainClock, value: mainIndex(value) } : null;
   if (kind === 'swing') return { track: TRACKS.chronology, path: chronologyPath(part), index: CHRONO_PARAM.swing, value: clamp(value, -100, 100) };
   if (kind === 'mute') return { track: TRACKS.chronology, path: chronologyPath(part), index: CHRONO_PARAM.mute[Number(a) - 1], value: value ? 1 : 0 };
@@ -136,9 +170,10 @@ export function locate(key, value) {
 export function allKeys() {
   const keys = [];
   for (const p of DRUM_PARTS) {
-    for (let l = 1; l <= 4; l++) keys.push(`hub.${p}.${l}`, `clock.${p}.${l}`, `fills.${p}.${l}`, `pitch.${p}.${l}`, `mute.${p}.${l}`, `shift.${p}.${l}`);
-    keys.push(`swing.${p}`, `steps.${p}`, `trig.${p}`, `reset.${p}`, `main.${p}`);
+    for (let l = 1; l <= 4; l++) keys.push(`hub.${p}.${l}`, `clock.${p}.${l}`, `fills.${p}.${l}`, `pitch.${p}.${l}`, `mute.${p}.${l}`, `shift.${p}.${l}`, `steps.${p}.${l}`);
+    keys.push(`swing.${p}`, `trig.${p}`, `reset.${p}`, `main.${p}`);
   }
+  keys.push('shiftall.drums');
   for (const s of SYNTH_PARTS) for (let q = 1; q <= 4; q++) for (const c of POLY_CONTROLS) keys.push(`poly.${s}.${q}.${c}`);
   for (const s of SYNTH_PARTS) for (let n = 1; n <= 4; n++) keys.push(`polyport.${s}.${n}`);
   return keys;
@@ -146,12 +181,13 @@ export function allKeys() {
 
 // Raw value read from Live -> the performer's musical value for that key.
 export function fromRaw(key, raw) {
-  const [kind, , , b] = key.split('.');
+  const [kind, part, a, b] = key.split('.');
   if (kind === 'hub' || kind === 'mute') return raw >= 0.5;
   if (kind === 'clock') return clockFromRaw(raw);
   if (kind === 'fills') return fillsFromRaw(raw);
-  if (kind === 'pitch') return Math.round((raw * 3) / 127);
-  if (kind === 'steps') return Math.round((raw * 7) / 127) + 1;
+  if (kind === 'pitch') return soundOf(part, Number(a), rawPad(raw)); // may lie between two sounds: his own pad stays his
+  if (kind === 'shiftall') return Math.round((raw * 7) / 127);
+  if (kind === 'steps') return clamp(Math.round(raw), 1, 8);
   if (kind === 'shift') return Math.max(0, Math.round(raw) - 1);
   if (kind === 'trig') return Math.round(raw / 1.27);
   if (kind === 'reset') return resetFromRaw(raw);

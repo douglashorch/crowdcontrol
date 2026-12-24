@@ -23,6 +23,7 @@ import { drumTarget, DRUM_MOVES, persistMove, autoStyle, STYLES } from './groove
 import { Drummer, crowdStep, evolveEvery } from './drummer.js';
 import { PROGRAMS } from './programs.js';
 import { SPICES } from './spices.js';
+import { homeSounds } from '../shared/kit.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const pick = (list, rng) => list[Math.floor(rng() * list.length) % list.length];
@@ -31,11 +32,11 @@ const pick = (list, rng) => list[Math.floor(rng() * list.length) % list.length];
 // it reads from Live when the performer starts.
 export const DEFAULT_HOME = {
   drums: {
-    // pitch: which of each lane's 4 sounds he picked (0-3)
-    kick: { clock: [1, 2, 6, 4], fills: [2, 8, 8, 1], swing: 0, pitch: [0, 0, 0, 0] },
-    snare: { clock: [1, 2, 1, 1], fills: [8, 6, 3, 6], swing: 0, pitch: [3, 0, 2, 1] },
-    cymbals: { clock: [1, 1, 2, 1], fills: [8, 8, 8, 1], swing: 0, pitch: [1, 1, 0, 0] },
-    perc: { clock: [1, 2, 3, 1], fills: [8, 8, 1, 4], swing: 0, pitch: [2, 0, 3, 0] },
+    // pitch: the sound each lane starts on (0-3, shared/kit.js)
+    kick: { clock: [1, 2, 6, 4], fills: [2, 8, 8, 1], swing: 0, pitch: homeSounds('kick') },
+    snare: { clock: [1, 2, 1, 1], fills: [8, 6, 3, 6], swing: 0, pitch: homeSounds('snare') },
+    cymbals: { clock: [1, 1, 2, 1], fills: [8, 8, 8, 1], swing: 0, pitch: homeSounds('cymbals') },
+    perc: { clock: [1, 2, 3, 1], fills: [8, 8, 1, 4], swing: 0, pitch: homeSounds('perc') },
   },
   synths: {
     bass: [
@@ -106,7 +107,7 @@ export function initialState() {
     style: 'techno', // the drums' style (grooves.js STYLES)
     styleLock: false, // true once someone chose a style: no automatic changes
     styleNext: null, // a chosen style, starting on the next 4-bar line
-    sounds: null, // per drum, the sound (0-3) of each lane; starts as his
+    sounds: null, // per drum, the sound (0-3) of each lane; starts at the kit's (shared/kit.js)
     percTurns: [0, 0, 0, 0], // how far each percussion lane is turned (an index into its style's percMoves)
     labVerdicts: {}, // program id -> keep | kill | maybe (the last verdict)
     clip: {}, // synth -> true while something else plays it (the melody player, or a clip): its Polymath sequencers stay quiet
@@ -119,7 +120,6 @@ export class Performer {
     this.home = home;
     this.s = initialState();
     this.drummer = new Drummer({ seed: Math.floor(rng() * 2 ** 31) });
-    this.tempoBack = false; // the bar after the drummer stops puts Live's tempo back
   }
 
   complexity() {
@@ -138,7 +138,7 @@ export class Performer {
     const s = this.s;
     const notes = [];
     s.k += 1;
-    if (!s.sounds) s.sounds = Object.fromEntries(DRUM_PARTS.map((p) => [p, [...(this.home.drums[p]?.pitch ?? DEFAULT_HOME.drums[p].pitch)]]));
+    if (!s.sounds) s.sounds = Object.fromEntries(DRUM_PARTS.map((p) => [p, homeSounds(p)]));
     this.drummer.sounds = s.sounds;
     if (this.drummer.prog) {
       s.k -= 1; // the set waits where it was while the drummer plays
@@ -154,10 +154,6 @@ export class Performer {
     const C = this.complexity();
     if (s.k > 0 && s.k % this.every() === 0) this.vary(notes, C);
     const target = this.render(sec, C, notes);
-    if (this.tempoBack) {
-      target.tempo = 'home';
-      this.tempoBack = false;
-    }
     // what the melody player (melody.js) needs to know about this bar
     const info = { section: s.section, k: s.k, len: s.len, complexity: C, tone: s.tone, energy: this.lastEnergy, plays: this.lastPlays, every: this.every(), toDrop: s.toDrop, drops: s.drops, drums: sec.drums, bassMove: s.spice.bass, style: s.style };
     return { target, note: notes.join('; '), section: s.section, k: s.k, len: s.len, complexity: C, info };
@@ -173,8 +169,7 @@ export class Performer {
       if (s.forced) next = s.forced;
       else if (s.toDrop) next = 'drop';
       else {
-        const options = NEXT[s.section][s.lean + s.energyBias > 0 ? 1 : 0];
-        next = pick(options, this.rng);
+        next = this.peekNext();
       }
       s.forced = null;
       // A strip leads into a build, and that build leads into the drop.
@@ -193,6 +188,7 @@ export class Performer {
       s.k = 0;
     }
     s.len = SECTIONS[s.section].len;
+    s.nextDraw = this.rng(); // the dice for the section after this one (peekNext)
     s.spice = { drums: null, synth: null, bass: null };
     notes.push(`${s.section.toUpperCase()} (${s.len} bars, ${s.style}, complexity ${this.complexity()}${s.toDrop ? ', drop next' : ''})`);
   }
@@ -303,7 +299,8 @@ export class Performer {
   }
 
   // One bar of the drummer (drummer.js): its drums, every Polymath
-  // sequencer silent, Live at the program's tempo, and what the melody
+  // sequencer silent (Live's tempo is his: no genre changes it, his call
+  // 2026-12-04), and what the melody
   // player needs to play the genre's melody (programs.js GENRES):
   //   how much lead, cine and bass   the genre's amounts, one less at level
   //                                  0-1, one more at level 4 (MORE / LESS)
@@ -321,7 +318,6 @@ export class Performer {
     const r = d.bar();
     const out = { ...r.out };
     for (const syn of SYNTH_PARTS) for (let q = 1; q <= 4; q++) out[`poly.${syn}.${q}.out`] = false;
-    if (r.bpm) out.tempo = r.bpm;
     const mel = d.melody();
     const level = r.level ?? d.base;
     const crowd = d.crowd ?? {};
@@ -331,12 +327,13 @@ export class Performer {
     let section = 'lab';
     let drums = 'full';
     let rollBars;
-    if (act?.id === 'breakdown') {
+    if (act?.id === 'breakdown' && act.k < 8) {
       section = 'break';
       drums = 'part';
+      if (act.k === 7) rollBars = 1; // silent under the last bar of the rise
     }
     if (act?.id === 'build') rollBars = act.len - act.k;
-    if (act?.id === 'drop' && act.k === 0) rollBars = 1;
+    if (act?.id === 'drop' && act.k < 2) rollBars = 2 - act.k;
     const info = {
       section,
       lab: true,
@@ -344,6 +341,8 @@ export class Performer {
       len: 32,
       complexity: clamp(1 + crowdStep(crowd.complexity ?? 0), 0, 4),
       tone: clamp(s.tone + (mel.tone ?? 0) + crowdStep(crowd.colour ?? 0), -2, 2),
+      moods: crowd, // all five moods, -3..3 (moods.js)
+      room: crowd.colour ?? 0, // the room's Darker / Brighter alone, -3..3 (tone.js)
       energy: level + 1,
       plays: { lead: amount(mel.lead), cine: amount(mel.cine), bass: amount(mel.bass) },
       every: evolveEvery(crowd.complexity ?? 0),
@@ -357,7 +356,7 @@ export class Performer {
       leadStyle: mel.leadStyle,
       cineStyle: mel.cineStyle,
     };
-    return { target: out, note: r.note, section: 'lab', k: r.b, len: 32, complexity: info.complexity, info, fresh: !!r.fresh };
+    return { target: out, note: r.note, section: 'lab', k: r.b, len: 32, complexity: info.complexity, info, fresh: !!r.fresh, drumEvents: r.events ?? [], cut: r.cut ?? null, act: act ?? null };
   }
 
   // What the drummer plays (null when it is off), for the TouchOSC page.
@@ -388,9 +387,14 @@ export class Performer {
     const [word, ...more] = rest.split(/\s+/);
     if (!word) return d.prog ? true : d.start(PROGRAMS[0].id);
     if (word === 'off' || word === 'stop') {
-      if (d.prog && d.program?.bpm) this.tempoBack = true;
       d.stop();
       return true;
+    }
+    // "groove again": the groove that played last (GROOVE ON/OFF, his ask 2026-12-10)
+    if (word === 'again') {
+      if (d.prog) return true;
+      const last = d.last ?? PROGRAMS[0].id;
+      return last === 'yours' ? (d.home ? d.start('yours', { home: d.home }) : d.start(PROGRAMS[0].id)) : d.start(last);
     }
     if (PROGRAMS.some((p) => p.id === word)) return d.start(word);
     // the genre row and the variation row: "groove genre house", "groove var 3"
@@ -408,6 +412,11 @@ export class Performer {
     const act = { more: () => d.more(), less: () => d.less(), fill: () => d.fill(), drop: () => d.drop(), switch: () => d.switchUp(), hold: () => d.toggleHold(), again: () => d.start(d.prog, { home: d.home }) }[word];
     if (act) {
       act();
+      return true;
+    }
+    // "groove notes on|off|auto": the drums as live notes, through Chronology, or as the genre wants
+    if (word === 'notes') {
+      d.notes = more[0] === 'on' ? true : more[0] === 'off' ? false : null;
       return true;
     }
     if (word === 'spice') return d.toggleSpice(more[0]) || null;
@@ -481,6 +490,18 @@ export class Performer {
     s.toDrop = false;
     const nextLine = Math.ceil((s.k + 1) / 8) * 8;
     if (nextLine < s.len) s.len = nextLine;
+  }
+
+  // The section that follows this one, known ahead (the groove bar on the
+  // iPad shows it): the dice are thrown when a section starts, so what is
+  // shown is what comes. It can still change when the room's
+  // lean flips or a section is forced.
+  peekNext() {
+    const s = this.s;
+    if (s.forced) return s.forced;
+    if (s.toDrop) return 'drop';
+    const options = NEXT[s.section][s.lean + s.energyBias > 0 ? 1 : 0];
+    return options[Math.floor((s.nextDraw ?? 0) * options.length) % options.length];
   }
 
   // Bars until the drop lands, or null.

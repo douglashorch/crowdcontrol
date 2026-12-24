@@ -72,6 +72,9 @@ Bass is left out of Space on purpose: wet low end smears on a club system.
 
 ## The drums: the crowd's own effects (V1_9 on)
 
+Out of date: since 2026-12-23 these are macros 1 to 8 of the drums' own Crowd
+FX rack, see docs/crowd-fx.md.
+
 Macros 1–8 of the DRUMS rack are the artist's alone: the crowd no longer
 moves Filter, Drum Bus, Roar, OTT or Delay. The crowd has macros 9–16, each on
 its own "Crowd ..." device after his chain, before the rack's Limiter

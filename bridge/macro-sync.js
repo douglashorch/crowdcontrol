@@ -248,6 +248,8 @@ export function startMacroSync({ live, projectDir, cacheFile, log = console.log,
     for (const n of trees.nodes.values()) n.label = values.get(n.id)?.name;
     status.unknown = trees.unknown.map((u) => describe(trees.nodes.get(u)));
     for (const u of trees.unknown) {
+      // the 16 lane Pitch macros: a Mapr16x2 device holds them, not a macro (shared/drums.js); nothing to save
+      if (/ "Pitch [1-4]"$/.test(describe(trees.nodes.get(u)))) continue;
       say(u, `${describe(trees.nodes.get(u))} is driven by a macro I cannot see (linked after ${status.set} was saved). Save a new version of the set and I will keep it in sync too.`);
     }
     log(`[macros] watching ${trees.roots.length} macros on ${new Set(devices.map((d) => d.track)).size} tracks (links from ${status.set})`);

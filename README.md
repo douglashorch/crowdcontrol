@@ -3,9 +3,10 @@
 Let an audience steer a live Ableton set from their phones. People press
 five mood pairs, each with a − and a + button: Darker ↔ Lighter,
 Calmer ↔ More intense, Simpler ↔ Busier, Intimate ↔ Vast, Smoother ↔ Grittier.
-− pushes toward the first word, + toward the second. Every 8 bars
-the conductor moves the song a small step the room's way, as far as the
-artist's Crowd amount allows.
+− pushes toward the first word, + toward the second. With quick taps
+(on for now), every tap moves the crowd's effects at once and 4 taps take
+a mood all the way; at the next 8-bar line the drums, melody and song
+follow.
 
 ```
 phones ──▶ relay (web page + votes) ──▶ bridge (your laptop) ──▶ MIDI CC ──▶ Ableton Live
@@ -15,11 +16,11 @@ All five are sent on MIDI channel 15.
 
 | Axis | Crowd sees | MIDI CC |
 |---|---|---|
-| Colour | Darker ↔ Lighter | 20 |
-| Energy | Calmer ↔ More intense | 21 |
-| Complexity | Simpler ↔ Busier | 22 |
-| Space | Intimate ↔ Vast | 23 |
-| Texture | Smoother ↔ Grittier | 24 |
+| Tone (`colour`) | Darker ↔ Brighter | 20 |
+| Intensity (`energy`) | Softer ↔ Harder | 21 |
+| Space (`space`) | Smaller ↔ Bigger | 23 |
+| Motion (`complexity`) | Tighter ↔ Looser | 22 |
+| Grit (`texture`) | Cleaner ↔ Dirtier | 24 |
 
 Every axis rests at the centre (CC value 64). Build the set so that the
 centre is your default sound. See [docs/set-design.md](docs/set-design.md)
@@ -91,8 +92,9 @@ no Terminal. Drop it on any track (it passes the sound through untouched;
 the master track is a good home) and click **On**.
 
 - **On** starts the bridge (votes in, the conductor's drums and melodies
-  out) and, in Local mode, the phone page server. **Off**, deleting the
-  device or closing the set stops them. The switch is saved with the set,
+  out) and, in Local mode, the phone page server. **Off**, Live's own
+  switch on the device, deleting the device or closing the set stops them:
+  the bridge ends, the crowd's melodies stop and your drum settings come back. The switch is saved with the set,
   so a set saved On starts Crowd Control when it opens.
 - **Online | Local**: Online = phones use https://shapethemusic.vercel.app
   (needs `.crowd-key`, as for `scripts/bridge-vercel.sh`). Local = phones
@@ -100,36 +102,25 @@ the master track is a good home) and click **On**.
 - Lamps: **Bridge** running, **Votes** reaching the vote server, **Relay**
   (the laptop's phone server, Local only). The status line shows how many
   phones are voting.
-- **Conductor** starts or stops the drums and melodies; **Crowd** is the
-  Crowd amount; the five bars show where the room has each mood.
-- **Panel** and **Phones** open the artist panel and the phone page.
+- **Conductor** starts or stops the drums and melodies.
 
-### Macros 1–8: works on any set
+### The eight knobs
 
-Eight macro knobs on the Host drive any parameter in any set, with no MIDI
-mapping:
+They set how much of the crowd's push gets through. They are the device's
+first page on Push, in this order, and are mapped to nothing in Live.
 
-1. Press **Map** on a macro (its label says "click a knob in Live ...").
-2. Click any knob, slider or switch in Live: a synth's filter, a send, a
-   rack macro, a drum device. The label shows `Track > Device > Parameter`
-   and that parameter now follows the macro (it shows as remote-controlled
-   in Live; no automation or undo steps are written).
-3. Turn the **Macro** knob by hand, automate it or put it on Push.
-4. Pick its **Mood** (Colour, Energy, Complexity, Space, Texture) to let the
-   crowd nudge it: a mood all the way up or down moves the macro up to half
-   its travel from where your hand put it, gliding. **Hand only** keeps the
-   crowd off it. The thin bar shows where the parameter sits now.
-5. **Min / Max** set the part of the parameter's range the macro covers;
-   Min above Max turns it upside down. **x** lets go of the parameter.
+1. **Crowd**: the most the crowd can move any mood. 0 % = the crowd is out.
+2. **Reaction**: how many taps push a mood all the way, from 1 (left) to 512 (right).
+3. **Fade**: how long a full push takes to drift back to neutral when nobody
+   taps, from 4 bars (left) through 128 to Off (right: it stays).
+4. **Tone, Intensity, Space, Motion, Grit** (the phone page's names and order): the most the crowd can move
+   that one mood. It multiplies with Crowd: 50 % and 50 % = a quarter.
 
-Targets are saved with the set. If one was deleted since, its label says
-"lost: press Map again". Press Map twice to cancel. A parameter can belong
-to one macro only. When the Host is Off, the crowd lets go and each macro
-sits where your hand put it.
-
-On the FlowMaster set the moods also arrive as MIDI CC on channel 15 for
-the 21 macros mapped in the set; don't map a Host macro to one of those
-too, or the two will fight.
+The bar beside each mood shows where the crowd has it, from the middle. The
+sound follows a turned limit within seconds; the drums and melody follow at
+the next 8-bar line. The iPad's CROWD page has the same controls (its
+"limit" is the same number, and a press there turns the knob here), plus
+FREEZE, which holds one mood where it is.
 
 One time: `npm install` in the repo, and Node 20+ on the Mac
 (`brew install node`); the device uses that Node because the MIDI library
@@ -140,7 +131,7 @@ with `python3 tools/build_host.py` (it points the device at this repo's
 
 ## The artist panel
 
-- **Influence**: how far the crowd can push an axis away from centre.
+- **Influence**: the mood's limit: the same number as its knob on the Host.
 - **Min / Max**: hard limits on what Ableton receives for that axis.
 - **Freeze**: hold an axis where it is; the crowd keeps voting but nothing moves.
 - **Glide**: how slowly the output follows the crowd (default 4 seconds).
@@ -189,7 +180,16 @@ Colour macro), energy (drum layers and the Energy macro), complexity
 (sequencer variation and the Complexity macro), space (the Space macro
 only) and texture (the Texture macro only).
 
-- The conductor (`conductor/`) plays the set in bars and counts the votes
+- **Quick taps** (on for now, his call 2026-12-11, until many phones vote):
+  each tap moves its mood 3/4 of a step at once, so 4 taps in one
+  direction take it all the way (3 steps) and the effect macros follow
+  within the glide. A tap on the opposite button takes one tap back. The
+  drums, the melody and the song's lean catch up at the next 8-bar line,
+  so pattern changes land on the phrase. The Crowd amount is ignored,
+  except 0 still keeps the room out. `POST /conductor {"quick": false}`
+  goes back to the 8-bar votes below (saved in bridge-settings.json as
+  `quickTaps`).
+- With quick taps off, the conductor (`conductor/`) plays the set in bars and counts the votes
   of each 8-bar phrase. At each phrase line, each button gains pressure
   equal to its share of the votes times your **Crowd amount**. A press on
   one side of a pair also takes pressure off the other side. Buttons

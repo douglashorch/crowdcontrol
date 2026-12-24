@@ -14,14 +14,18 @@
 // it; Max's Node is the fallback.
 //
 // Messages from the patch:
-//   power 0|1        start / stop everything
+//   power 0|1        the On button: start / stop everything
+//   device 0|1       Live's own switch on the device: 0 stops everything too
+//                    (it runs only while both are on; his ask 2026-12-22)
 //   mode 0|1         0 = Online (shapethemusic.vercel.app), 1 = Local (this laptop)
 //   conductor 0|1    start / stop the conductor (drums, melodies) in the bridge
-//   amount 0..100    the Crowd amount: how far the room's votes move the song
-//   open panel|phones  open the artist panel or the phone page in the browser
+//   knob <id> <value>  one of the eight knobs (shared/crowdknobs.js): crowd and
+//                    the moods 0-100, reaction and fade the step in their list
 // To the patch (first word routes it):
 //   ready            the script is up: the patch re-sends its knobs
-//   lamp relay|bridge|online 0|1, voting n, axes a1..a5 (0-127),
+//   lamp relay|bridge|online 0|1, voting n, axes a1..a5 (-100..100: what the
+//   limits let through of the crowd's push), knob <id> <value> (turned on the
+//   iPad: show it, do not send it back),
 //   running 0|1, section <name>, status <text>, log <text>
 
 const Max = require('max-api');
@@ -34,11 +38,14 @@ const ROOT = path.resolve(__dirname, '..', '..'); // the repo: devices/host -> r
 const RUNNER = path.join(__dirname, 'run.mjs');
 const ONLINE_URL = process.env.CROWD_RELAY_URL || 'https://shapethemusic.vercel.app';
 const RELAY_PORT = 8080;
-const PANEL_PORT = 4747;
+const PANEL_PORT = Number(process.env.CROWD_PANEL_PORT || 4747);
+const QUIT_MS = 8000; // the bridge puts his drums back before it ends: give it this long
 const POLL_MS = 1000;
 
-const want = { power: false, mode: 0, conductor: null, amount: null };
+const want = { power: false, device: true, mode: 0, conductor: null, knobs: {} };
 const kids = {}; // name -> { proc, adopted, restarts: [times] }
+const isOn = () => want.power && want.device;
+const ending = new Set(); // promises: services on their way out
 let nodeBin = null;
 let lastStatus = '';
 
@@ -145,7 +152,7 @@ function startKid(name, args) {
   proc.on('exit', (code, signal) => {
     if (kid.proc !== proc) return;
     kid.proc = null;
-    if (!want.power) return;
+    if (!isOn()) return;
     log(`[${name}] stopped (${signal || `exit ${code}`})`);
     const now = Date.now();
     kid.restarts = kid.restarts.filter((t) => now - t < 120000);
@@ -154,7 +161,7 @@ function startKid(name, args) {
       return;
     }
     kid.restarts.push(now);
-    setTimeout(() => want.power && !kid.proc && startKid(name, args), 2000);
+    setTimeout(() => isOn() && !kid.proc && startKid(name, args), 2000);
   });
 }
 
@@ -163,6 +170,9 @@ function stopKid(name) {
   if (!kid?.proc) return;
   const proc = kid.proc;
   kid.proc = null;
+  const gone = new Promise((r) => proc.once('exit', r));
+  ending.add(gone);
+  gone.then(() => ending.delete(gone));
   try {
     proc.stdin.end(); // run.mjs ends itself when its stdin closes
     proc.kill('SIGTERM');
@@ -171,10 +181,20 @@ function stopKid(name) {
   }
   setTimeout(() => {
     if (proc.exitCode === null && proc.signalCode === null) proc.kill('SIGKILL');
-  }, 3000);
+  }, QUIT_MS + 1000);
 }
 
-async function start() {
+// One start at a time, and only after the last bridge is gone: it still
+// answers on its port while it ends, and would be taken for a running one.
+let starting = null;
+function start() {
+  starting = starting || startNow().finally(() => (starting = null));
+  return starting;
+}
+
+async function startNow() {
+  while (ending.size) await Promise.all(ending);
+  if (!isOn()) return;
   nodeBin = nodeBin || findNode();
   if (!nodeBin) {
     status('needs Node 20+: brew install node');
@@ -191,19 +211,32 @@ async function start() {
   status('starting ...');
   if (want.mode === 1 && !kids.relay?.proc) {
     if (await answers(`http://127.0.0.1:${RELAY_PORT}/api/state`)) {
+      if (!isOn()) return;
       log('[relay] already running outside Live: using it');
       (kids.relay = kids.relay || { restarts: [] }).adopted = true;
-    } else startKid('relay', []);
+    } else if (isOn()) startKid('relay', []);
   }
   if (!kids.bridge?.proc) {
     if (await answers(`http://127.0.0.1:${PANEL_PORT}/state`)) {
-      log('[bridge] already running outside Live (Terminal?): using it. Stop it there to run it from here.');
+      if (!isOn()) return void quitAdopted();
+      log('[bridge] already running outside Live (Terminal?): using it. Off stops it too.');
       (kids.bridge = kids.bridge || { restarts: [] }).adopted = true;
-    } else startKid('bridge', (process.env.CROWD_BRIDGE_FLAGS || '').split(' ').filter(Boolean));
+    } else if (isOn()) startKid('bridge', (process.env.CROWD_BRIDGE_FLAGS || '').split(' ').filter(Boolean));
   }
 }
 
+// A bridge this device did not start (Terminal, or left over): Off means off.
+function quitAdopted() {
+  const gone = post('quit', {}).then(async () => {
+    for (let t = 0; t < QUIT_MS && (await answers(`http://127.0.0.1:${PANEL_PORT}/state`)); t += 250) await new Promise((r) => setTimeout(r, 250));
+  });
+  ending.add(gone);
+  gone.then(() => ending.delete(gone));
+}
+
 function stop() {
+  synced = false;
+  if (kids.bridge?.adopted) quitAdopted();
   stopKid('bridge');
   stopKid('relay');
   for (const k of Object.values(kids)) k.adopted = false;
@@ -212,14 +245,13 @@ function stop() {
   say('lamp', 'online', 0);
   say('voting', 0);
   say('running', 0);
-  say('axes', 64, 64, 64, 64, 64); // the crowd lets go: macros sit where your hand put them
+  say('axes', 0, 0, 0, 0, 0);
   status('off');
 }
 
 async function restart() {
   stop();
-  await new Promise((r) => setTimeout(r, 1000));
-  if (want.power) await start();
+  if (isOn()) await start();
 }
 
 // --- the bridge's state, once a second ----------------------------------------
@@ -238,35 +270,79 @@ async function post(route, body) {
   }
 }
 
+// The eight knobs. A turn sends many values: one request at a time, always
+// with the newest, so the last one to arrive is where the knob stands.
+let turned = {}; // turned and not sent yet
+let sending = false;
+let touched = 0; // when a knob last moved or was last sent
+async function sendKnobs(values) {
+  const ok = await post('knobs', values);
+  touched = Date.now();
+  return ok;
+}
+async function flushKnobs() {
+  if (sending) return;
+  sending = true;
+  try {
+    while (isOn() && synced && Object.keys(turned).length) {
+      const values = turned;
+      turned = {};
+      await sendKnobs(values);
+    }
+  } finally {
+    sending = false;
+  }
+}
+
+// Turned on the iPad: the device's knob shows it, without sending it back.
+function followKnobs(values) {
+  if (sending || Object.keys(turned).length) return;
+  for (const [id, v] of Object.entries(values)) {
+    if (!(id in want.knobs) || !Number.isFinite(v) || want.knobs[id] === v) continue;
+    want.knobs[id] = v;
+    say('knob', id, v);
+  }
+}
+
 let polling = false;
 let synced = false; // the device's knobs were sent to this bridge
 setInterval(async () => {
-  if (!want.power || polling) return;
+  if (!isOn() || polling) return;
   polling = true;
   try {
     const relayUp = want.mode === 1 ? await answers(`http://127.0.0.1:${RELAY_PORT}/api/state`) : true;
+    if (!isOn()) return;
     if (want.mode === 1) say('lamp', 'relay', relayUp ? 1 : 0);
     let s = null;
+    const asked = Date.now();
     try {
       const res = await fetch(`http://127.0.0.1:${PANEL_PORT}/state`, { signal: AbortSignal.timeout(800) });
       s = res.ok ? await res.json() : null;
     } catch {
       s = null;
     }
+    if (!isOn()) return; // switched off while asking: the lamps stay dark
     say('lamp', 'bridge', s ? 1 : 0);
     if (!s) {
       synced = false;
       if (lastStatus !== 'off' && !/keeps stopping|needs|run "npm|Online needs/.test(lastStatus)) status('starting ...');
       return;
     }
-    if (!synced) {
+    const first = !synced;
+    if (first) {
       synced = true;
-      if (typeof want.amount === 'number') await post('conductor', { amount: want.amount / 100 });
+      if (Object.keys(want.knobs).length) await sendKnobs(want.knobs);
       if (typeof want.conductor === 'boolean') await post('conductor', { run: want.conductor });
     }
+    if (!isOn()) return;
     say('lamp', 'online', s.connected ? 1 : 0);
     say('voting', s.voting || 0);
-    say('axes', ...(s.axes || []).map((a) => Math.round(a.out ?? 64)));
+    const now = s.conductor?.crowdNow ?? {};
+    say('axes', ...(s.axes || []).map((a) => Math.round((now[a.id] ?? 0) * 100)));
+    if (!first && s.knobs && asked > touched) followKnobs(s.knobs);
+    // START or STOP pressed on the iPad or the panel counts too: a bridge that
+    // has to start again goes on as it was
+    if (!first && !s.starting) want.conductor = !!s.conductor?.running;
     say('running', s.conductor?.running ? 1 : 0);
     say('section', String(s.conductor?.section ?? '-'));
     if (s.connected) status(`${s.voting || 0} ${s.voting === 1 ? 'phone' : 'phones'} voting · ${phoneUrl().replace(/^https?:\/\//, '')}`);
@@ -278,10 +354,22 @@ setInterval(async () => {
 
 // --- from the patch -------------------------------------------------------------
 
+let applied = false;
+async function apply() {
+  if (isOn() === applied) return;
+  applied = isOn();
+  if (applied) await start();
+  else stop();
+}
+
 Max.addHandler('power', async (v) => {
   want.power = Number(v) > 0;
-  if (want.power) await start();
-  else stop();
+  await apply();
+});
+
+Max.addHandler('device', async (v) => {
+  want.device = Number(v) > 0;
+  await apply();
 });
 
 Max.addHandler('mode', async (v) => {
@@ -290,22 +378,20 @@ Max.addHandler('mode', async (v) => {
   want.mode = mode;
   log(`mode: ${mode ? 'Local (this laptop)' : `Online (${ONLINE_URL})`}`);
   synced = false;
-  if (want.power) await restart();
+  if (isOn()) await restart();
 });
 
 Max.addHandler('conductor', async (v) => {
   want.conductor = Number(v) > 0;
-  if (want.power) await post('conductor', { run: want.conductor });
+  if (isOn()) await post('conductor', { run: want.conductor });
 });
 
-Max.addHandler('amount', async (v) => {
-  want.amount = Math.max(0, Math.min(100, Number(v) || 0));
-  if (want.power) await post('conductor', { amount: want.amount / 100 });
-});
-
-Max.addHandler('open', (what) => {
-  const url = what === 'phones' ? phoneUrl() : `http://localhost:${PANEL_PORT}`;
-  spawn('open', [url], { stdio: 'ignore', detached: true }).unref();
+Max.addHandler('knob', async (id, v) => {
+  want.knobs[id] = Math.round(Number(v) || 0);
+  touched = Date.now();
+  if (!synced) return; // the first check sends them all
+  turned[id] = want.knobs[id];
+  await flushKnobs();
 });
 
 for (const sig of ['SIGINT', 'SIGTERM', 'exit']) process.on(sig, () => {

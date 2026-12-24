@@ -32,8 +32,8 @@ test('the model matches what Chronology plays (read from its patch)', () => {
   assert.deepEqual(pattern(8, 3).map((x) => (x ? 'x' : '.')).join(''), 'x..x..x.');
   assert.equal(laneGrid({ steps: 8, fills: 2, shift: 2, clock: 1 }), '..x...x...x...x.'); // Shift 3 on the knob
   assert.equal(laneGrid({ steps: 8, fills: 1, shift: 0, clock: 4 }), 'x...............'); // one hit every 32 pulses
-  assert.equal(laneSteps('cymbals', 2, 8), 5);
-  assert.equal(laneSteps('cymbals', 3, 8), 6);
+  assert.equal(laneSteps('cymbals', 2, 8), 8); // the V4 rack: all four lanes follow Steps
+  assert.equal(laneSteps('cymbals', 3, 8), 8);
 });
 
 test('every kit, fill, drop and roll compiles to Chronology settings exactly', () => {
@@ -77,22 +77,22 @@ test('techno, house and progressive: kick on every beat, clap on 2 and 4', () =>
         assert.deepEqual(at(grid(t, 'kick', 1)), [0, 4, 8, 12], `${word} kick bar ${r.k}`);
         checked++;
       }
-      if (heard(t, 'snare.4')) assert.deepEqual(at(grid(t, 'snare', 4)), [4, 12], `${word} clap bar ${r.k}`);
+      if (heard(t, 'snare.2')) assert.deepEqual(at(grid(t, 'snare', 2)), [4, 12], `${word} clap bar ${r.k}`);
     }
   }
   assert.ok(checked > 100, `checked ${checked} bars`);
 });
 
-test('the drop bar: kick on every beat, the impact kick and the crash once on the downbeat, no snare', () => {
+test('the drop bar: kick on every beat, the long 808 and the crash once on the downbeat, no snare', () => {
   const bars = run(400, { seed: 2 });
   const drops = bars.filter((r) => r.section === 'drop' && r.k === 0);
   assert.ok(drops.length >= 2);
   for (const r of drops) {
     const t = r.target;
     assert.deepEqual(at(grid(t, 'kick', 1)), [0, 4, 8, 12]);
-    assert.deepEqual(at(grid(t, 'kick', 4)), [0]);
+    assert.deepEqual(at(grid(t, 'kick', 2)), [0]);
     assert.deepEqual(at(grid(t, 'cymbals', 4)), [0]);
-    for (const lane of ['kick.1', 'kick.4', 'cymbals.4']) assert.ok(heard(t, lane), lane);
+    for (const lane of ['kick.1', 'kick.2', 'cymbals.4']) assert.ok(heard(t, lane), lane);
     for (let l = 1; l <= 4; l++) assert.equal(heard(t, `snare.${l}`), false, `no snare ${l} on the drop bar`);
     assert.equal(t['main.snare'], '1/16');
   }
@@ -141,20 +141,25 @@ test('"auto" lets the style move again', () => {
   assert.equal(p.s.styleLock, false);
 });
 
-test('cymbal and percussion sounds change over the set; the kick and the clap keep his sounds', () => {
+test('cymbal and percussion sounds change over the set; the kick and the clap keep theirs', () => {
   const bars = run(400, { seed: 4 });
   const seen = (key) => new Set(bars.map((r) => r.target[key]));
-  assert.ok([2, 3].some((l) => seen(`pitch.cymbals.${l}`).size > 1), 'cymbals switch');
+  assert.ok([1, 3].some((l) => seen(`pitch.cymbals.${l}`).size > 1), 'cymbals switch');
   assert.ok([1, 2, 3, 4].some((l) => seen(`pitch.perc.${l}`).size > 1), 'percussion switches');
   assert.ok([1, 2, 3, 4].some((l) => seen(`shift.perc.${l}`).size > 1), 'percussion turns');
-  for (let l = 1; l <= 4; l++) assert.equal(seen(`pitch.kick.${l}`).size, 1);
-  assert.equal(seen('pitch.snare.4').size, 1);
+  for (const l of [1, 3, 4]) assert.equal(seen(`pitch.kick.${l}`).size, 1);
+  assert.deepEqual([...seen('pitch.kick.2')].sort(), [1, 3], 'the long kick is a full second on the drop only');
+  assert.equal(seen('pitch.snare.2').size, 1);
 });
 
 test('the Chronology controls reach the right knobs with the right values', () => {
   const known = new Set(allKeys());
-  for (const k of ['steps.kick', 'shift.cymbals.2', 'trig.perc', 'reset.snare', 'main.snare', 'pitch.perc.3']) assert.ok(known.has(k), k);
-  assert.deepEqual(locate('steps.cymbals', 8), { track: 'CHRONOLOGY', path: '0', index: 11, value: 127 });
+  for (const k of ['steps.kick.1', 'shift.cymbals.2', 'trig.perc', 'reset.snare', 'main.snare', 'pitch.perc.3']) assert.ok(known.has(k), k);
+  // each lane's own Steps too, and Reset on each drum's rack (his unmapping, 2026-12-22)
+  assert.deepEqual(locate('steps.cymbals.3', 5), { track: 'CHRONOLOGY', path: '0/0/2/0/0', index: 38, value: 5 });
+  assert.equal(locate('steps.cymbals', 8), null);
+  assert.deepEqual(locate('reset.perc', 'bar'), { track: 'CHRONOLOGY', path: '0/0/3', index: 6, value: 7 });
+  assert.equal(locate('reset.perc', 'none').value, 0);
   // each lane's own Shift, on the Chronology (1-8, 1 = none)
   assert.deepEqual(locate('shift.snare.2', 2), { track: 'CHRONOLOGY', path: '0/0/1/0/0', index: 33, value: 3 });
   assert.equal(locate('shift.kick.1', 0).value, 1);
@@ -164,7 +169,7 @@ test('the Chronology controls reach the right knobs with the right values', () =
   assert.equal(locate('reset.perc', 5).value, 49); // 5 beats
   assert.deepEqual(locate('main.snare', '1/32'), { track: 'CHRONOLOGY', path: '0/0/1/0/0', index: 10, value: 0 });
   assert.equal(locate('main.snare', '1/16').value, 3);
-  assert.deepEqual(locate('pitch.cymbals.2', 3), { track: 'CHRONOLOGY', path: '0/0/2', index: 2, value: 127 });
+  assert.deepEqual(locate('pitch.cymbals.4', 3), { track: 'CHRONOLOGY', path: '0/0/2', index: 4, value: 127 });
   assert.equal(locate('clock.kick.4', 16).value, 0); // / 16
 });
 
@@ -200,8 +205,8 @@ test('breaks: the snare gambles on ghost notes with the backbeat doubled', () =>
   const { out, grids } = drumTarget(g);
   assert.equal(out['trig.snare'], 85);
   assert.deepEqual(at(grids['snare.1']), [4, 12]);
-  assert.deepEqual(at(grids['snare.4']), [4, 12]);
-  assert.equal(grids['snare.2'], '.x.x..x..x.x..x.');
+  assert.deepEqual(at(grids['snare.2']), [4, 12]);
+  assert.equal(grids['snare.4'], '.x.x..x..x.x..x.');
   // not on a fill, and never in the other styles
   assert.equal(drumTarget({ ...g, fill: true }).out['trig.snare'], 100);
   for (const style of ['techno', 'house', 'progressive']) assert.equal(drumTarget({ ...g, style, energy: 5, C: 4 }).out['trig.snare'], 100);
